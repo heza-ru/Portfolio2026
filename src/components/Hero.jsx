@@ -1,6 +1,16 @@
-import React, { useRef, useEffect } from 'react'
+import React, { useRef, useEffect, lazy, Suspense } from 'react'
 import { useScroll, useTransform, motion } from 'framer-motion'
-import HeroModel from './HeroModel'
+import { reportLoad } from '../utils/loadProgress'
+
+/* three.js (~130 KB gzip) lives in its own chunk so the intro can paint
+   before it is parsed. The import starts at module load — in parallel with
+   the GLB preload — and the Preloader waits for it via loadProgress. */
+const heroModelImport = import('./HeroModel')
+heroModelImport.then(
+    () => reportLoad('hero', 0.3),
+    () => reportLoad('hero', 1),          // chunk failed — don't hold the intro
+)
+const HeroModel = lazy(() => heroModelImport.catch(() => ({ default: () => null })))
 
 function ItalicAName({ children, className = '' }) {
     return (
@@ -105,6 +115,8 @@ export default function Hero({ isLoaded, audioDataRef }) {
                             className="text-[clamp(2.6rem,13vw,14rem)] leading-[0.9] text-white select-none"
                         >
                             <ItalicAName>Mohammad</ItalicAName>
+                            {/* One h1 for the full name; the visible "Haider" below is a separate layer */}
+                            <span className="sr-only"> Haider</span>
                         </motion.h1>
                     </motion.div>
 
@@ -116,7 +128,9 @@ export default function Hero({ isLoaded, audioDataRef }) {
                         className="absolute inset-0 z-[1] pointer-events-none"
                         style={{ touchAction: 'pan-y' }}
                     >
-                        <HeroModel audioDataRef={audioDataRef} scrollProgress={scrollYProgress} />
+                        <Suspense fallback={null}>
+                            <HeroModel audioDataRef={audioDataRef} scrollProgress={scrollYProgress} />
+                        </Suspense>
                     </motion.div>
 
                     {/* ── Front name: Haider ── */}
@@ -124,7 +138,8 @@ export default function Hero({ isLoaded, audioDataRef }) {
                         style={{ y: yTextFront, opacity: textOpacity }}
                         className="absolute z-[15] right-[5%] md:right-[8%] top-[62%] md:top-[50%] pointer-events-none mix-blend-difference max-w-[90vw] overflow-hidden"
                     >
-                        <motion.h1
+                        <motion.div
+                            aria-hidden="true"
                             initial={{ x: '40%', opacity: 0 }}
                             animate={isLoaded ? { x: '0%', opacity: 1 } : {}}
                             transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1], delay: 0.3 }}
@@ -132,7 +147,7 @@ export default function Hero({ isLoaded, audioDataRef }) {
                             className="text-[clamp(2.6rem,13vw,14rem)] leading-[0.9] text-white select-none text-right"
                         >
                             <ItalicAName>Haider</ItalicAName>
-                        </motion.h1>
+                        </motion.div>
                     </motion.div>
 
                 </section>

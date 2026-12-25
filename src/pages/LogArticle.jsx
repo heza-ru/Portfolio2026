@@ -1,139 +1,208 @@
-import { useEffect } from 'react'
-import { getPostById } from '../data/logPosts'
+import { useEffect, useMemo, useState } from 'react'
 import { formatStoryDate } from '../utils/logFormat'
-import { LogArticleContent, hasArticleMarkdown } from './logArticleContent'
-import { getArticleMarkdown, longformLeadingH1Text } from './logArticleSources'
+import { PUBLISHED, adjacentPosts, getTopic, heroImage, relatedPosts, slugify } from '../utils/logIndex'
+import { renderArticle } from './logArticleContent'
+import { LogsFooter, LogsNav, StoryRow } from './logsShared'
 import './subpage.css'
 import './logs-publication.css'
 import './log-article.css'
 
 const AUTHOR = 'Mohammad Haider'
+const MIN_TOC_ITEMS = 3
 
-function Nav() {
+/** id of the last section heading above the upper third of the screen; null before the first. */
+function useCurrentSection(toc) {
+    const [current, setCurrent] = useState(null)
+    useEffect(() => {
+        const headings = toc.map(({ id }) => document.getElementById(id)).filter(Boolean)
+        let frame = 0
+        const update = () => {
+            frame = 0
+            const line = window.innerHeight / 3
+            setCurrent(headings.findLast(h => h.getBoundingClientRect().top < line)?.id ?? null)
+        }
+        const onScroll = () => { frame ||= requestAnimationFrame(update) }
+        update()
+        window.addEventListener('scroll', onScroll, { passive: true })
+        window.addEventListener('resize', onScroll)
+        return () => {
+            cancelAnimationFrame(frame)
+            window.removeEventListener('scroll', onScroll)
+            window.removeEventListener('resize', onScroll)
+        }
+    }, [toc])
+    return current
+}
+
+function TocLinks({ toc, current }) {
     return (
-        <nav className="sp-nav">
-            <a href="/" className="sp-nav-back">← haider.digital</a>
-            <div className="sp-nav-right">
-                <a href="/labs" className="sp-nav-link">Labs</a>
-                <a href="/logs" className="sp-nav-link sp-nav-link--on">Logs</a>
-            </div>
-        </nav>
+        <ol>
+            {toc.map(({ id, text }) => (
+                <li key={id}>
+                    <a href={`#${id}`} aria-current={id === current ? 'true' : undefined}>{text}</a>
+                </li>
+            ))}
+        </ol>
     )
 }
 
-function PageFooter() {
+/* Rendered twice because a closed <details> cannot be forced open with CSS in every browser.
+   The breakpoint hides one of them from everyone, screen readers included. */
+function Contents({ toc }) {
+    const current = useCurrentSection(toc)
     return (
-        <footer className="sp-footer">
-            <span>© 2026 Mohammad Haider</span>
-            <div className="sp-footer-links">
-                <a href="/">Portfolio</a>
-                <a href="/labs">Labs</a>
-                <a href="https://github.com/heza-ru" target="_blank" rel="noopener noreferrer">GitHub</a>
-                <a href="https://www.linkedin.com/in/heza/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <>
+            <nav className="art-toc" aria-label="On this page">
+                <p className="art-toc__label">On this page</p>
+                <TocLinks toc={toc} current={current} />
+            </nav>
+            <details className="art-toc-fold">
+                <summary>On this page</summary>
+                <nav aria-label="On this page"><TocLinks toc={toc} /></nav>
+            </details>
+        </>
+    )
+}
+
+function ArticleHeader({ post }) {
+    const updated = post.lastmod && post.lastmod > post.date
+    return (
+        <header className={post.image ? 'art-head' : 'art-head art-head--type'}>
+            <div className="sp-wrap art-grid">
+                <div className="art-head__text">
+                    <h1 className="art-head__title">{post.title}</h1>
+                    <p className="art-head__deck">{post.excerpt}</p>
+                </div>
+                <dl className="art-facts">
+                    <div><dt>By</dt><dd>{AUTHOR}</dd></div>
+                    <div>
+                        <dt>Published</dt>
+                        <dd><time dateTime={post.date}>{formatStoryDate(post.date)}</time></dd>
+                    </div>
+                    {updated && (
+                        <div>
+                            <dt>Updated</dt>
+                            <dd><time dateTime={post.lastmod}>{formatStoryDate(post.lastmod)}</time></dd>
+                        </div>
+                    )}
+                    <div><dt>Reading time</dt><dd>{post.readTime}</dd></div>
+                    {post.section && (
+                        <div>
+                            <dt>Topic</dt>
+                            <dd><a href={`/logs/#${slugify(post.section)}`}>{post.section}</a></dd>
+                        </div>
+                    )}
+                </dl>
             </div>
-        </footer>
+        </header>
+    )
+}
+
+/** Tags link to the filtered listing when another article shares them. */
+function Tags({ tags }) {
+    return (
+        <p className="art-tags">
+            <span>Tagged</span>{' '}
+            {tags.map((tag, i) => (
+                <span key={tag}>
+                    {getTopic(slugify(tag)) ? <a href={`/logs/#${slugify(tag)}`}>{tag}</a> : tag}
+                    {i < tags.length - 1 && ', '}
+                </span>
+            ))}
+        </p>
+    )
+}
+
+function ReadNext({ post }) {
+    const related = relatedPosts(post)
+    const { newer, older } = adjacentPosts(post)
+    return (
+        <aside className="sp-wrap art-next" aria-label="More articles">
+            {related.length > 0 && (
+                <section className="logs-month">
+                    <h2 className="logs-month__name">Related</h2>
+                    <div>{related.map(p => <StoryRow key={p.id} post={p} />)}</div>
+                </section>
+            )}
+            <nav className="art-pager" aria-label="Previous and next article">
+                {older && (
+                    <a href={`/logs/${older.id}/`} rel="prev">
+                        <span>Previous</span>
+                        <strong>{older.title}</strong>
+                    </a>
+                )}
+                {newer && (
+                    <a href={`/logs/${newer.id}/`} rel="next" className="art-pager__next">
+                        <span>Next</span>
+                        <strong>{newer.title}</strong>
+                    </a>
+                )}
+            </nav>
+        </aside>
+    )
+}
+
+function Unavailable() {
+    return (
+        <div className="logs-page">
+            <LogsNav />
+            <div className="sp-wrap">
+                <main className="logs-masthead">
+                    <h1 className="logs-masthead__title logs-masthead__title--small">Article unavailable</h1>
+                    <p className="logs-masthead__lede">
+                        This story is not published yet, or the link is wrong.{' '}
+                        <a href="/logs/">See all articles</a>
+                    </p>
+                </main>
+                <LogsFooter />
+            </div>
+        </div>
+    )
+}
+
+function Article({ post }) {
+    const article = useMemo(() => renderArticle(post), [post])
+    const toc = article?.toc ?? []
+    const hasToc = toc.length >= MIN_TOC_ITEMS
+
+    return (
+        <div className="logs-page art-page">
+            <LogsNav />
+            <div className="art-progress" aria-hidden="true" />
+
+            <main>
+                <article>
+                    <ArticleHeader post={post} />
+
+                    {post.image && (
+                        <div className="sp-wrap art-hero">
+                            <img
+                                {...heroImage(post, '(max-width: 1240px) 100vw, 1184px')}
+                                alt={post.imageAlt ?? ''}
+                                loading="eager"
+                                fetchpriority="high"
+                                decoding="async"
+                            />
+                        </div>
+                    )}
+
+                    <div className="sp-wrap art-grid art-body">
+                        {hasToc && <Contents toc={toc} />}
+                        <div className="art-prose">
+                            {article?.body ?? <p>Full story coming soon.</p>}
+                            <Tags tags={post.tags} />
+                        </div>
+                    </div>
+                </article>
+            </main>
+
+            <ReadNext post={post} />
+            <div className="sp-wrap"><LogsFooter /></div>
+        </div>
     )
 }
 
 export default function LogArticle({ postId }) {
-    const post = Number.isFinite(postId) ? getPostById(postId) : null
-    const ok = Boolean(post && post.status === 'published')
-    const hasLongform = ok && hasArticleMarkdown(postId)
-    const mdLeadH1 =
-        hasLongform ? longformLeadingH1Text(getArticleMarkdown(postId)) : null
-    const hideChromeTitle = Boolean(mdLeadH1 && mdLeadH1 === post?.title)
-
-    useEffect(() => {
-        document.title = ok && post
-            ? `${post.title} — Mohammad Haider`
-            : 'Article — Mohammad Haider'
-    }, [ok, post])
-
-    if (!ok) {
-        return (
-            <div className="logs-page logs-article-page">
-                <Nav />
-                <div className="sp-wrap">
-                    <div className="logs-article__missing-wrap">
-                        <p className="logs-article__breadcrumb">
-                            <a href="/logs">← Back to Logs</a>
-                        </p>
-                        <h1 className="logs-article__missing-title">Article unavailable</h1>
-                        <p className="logs-article__missing-desc">
-                            This story is not published yet, or the link is wrong.
-                        </p>
-                    </div>
-                    <PageFooter />
-                </div>
-            </div>
-        )
-    }
-
-    return (
-        <div className="logs-page logs-article-page">
-            <Nav />
-
-            <div className="sp-wrap">
-                {/* ── Header ─────────────────────────────────────────── */}
-                <header className="logs-article__head">
-                    <p className="logs-article__breadcrumb">
-                        <a href="/logs">Logs</a>
-                        <span className="logs-article__breadcrumb-sep" aria-hidden="true">/</span>
-                        <time dateTime={post.date}>{formatStoryDate(post.date)}</time>
-                    </p>
-
-                    {!hideChromeTitle && (
-                        <h1 className="logs-article__title">{post.title}</h1>
-                    )}
-                    <p className="logs-article__deck">{post.excerpt}</p>
-
-                    <div className="logs-article__meta">
-                        <span className="logs-article__meta-line">
-                            <span>{AUTHOR}</span>
-                            <span className="logs-article__meta-dot" aria-hidden="true">·</span>
-                            <time dateTime={post.date}>{formatStoryDate(post.date)}</time>
-                            <span className="logs-article__meta-dot" aria-hidden="true">·</span>
-                            <span>{post.readTime} read</span>
-                        </span>
-                        <p className="logs-article__topics">
-                            {post.tags.map(tag => (
-                                <span key={tag} className="logs-article__topic">{tag}</span>
-                            ))}
-                        </p>
-                    </div>
-                </header>
-
-                {/* ── Hero image (above prose, outside markdown) ─────── */}
-                {post.image && (
-                    <div className="logs-article__hero">
-                        <img
-                            src={post.image}
-                            alt={post.title}
-                            className="logs-article__hero-img"
-                            loading="eager"
-                            decoding="async"
-                        />
-                    </div>
-                )}
-
-                {/* ── Body prose ─────────────────────────────────────── */}
-                <article className="logs-article">
-                    <div
-                        className={
-                            hideChromeTitle
-                                ? 'logs-article__prose logs-article__prose--md-lead-title'
-                                : 'logs-article__prose'
-                        }
-                    >
-                        {hasLongform
-                            ? <LogArticleContent postId={postId} />
-                            : <p>Full story coming soon.</p>
-                        }
-                    </div>
-                </article>
-
-                <PageFooter />
-            </div>
-        </div>
-    )
+    const post = PUBLISHED.find(p => p.id === postId)
+    return post ? <Article post={post} /> : <Unavailable />
 }

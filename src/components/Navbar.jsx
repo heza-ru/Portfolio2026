@@ -80,8 +80,8 @@ const navLinks = [
     { name: 'About',   url: '#about' },
     { name: 'Works',   url: '#works' },
     { name: 'Contact', url: '#footer' },
-    { name: 'Labs',    url: '/labs' },
-    { name: 'Logs',    url: '/logs' },
+    { name: 'Labs',    url: '/labs/' },
+    { name: 'Logs',    url: '/logs/' },
 ]
 
 /* ── Pixel-block constants (directly from CODE source) ─────────── */
@@ -136,7 +136,7 @@ function ItalicAName({ children }) {
 const SOCIAL_LINKS = [
     { label: 'GitHub', href: 'https://github.com/heza-ru' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/heza/' },
-    { label: 'Email', href: 'mailto:transmission@haider.com' },
+    { label: 'Email', href: 'mailto:mohammadhaider325@gmail.com' },
 ]
 
 export default function Navbar({ isLoaded, isMuted, toggleMute }) {
@@ -146,6 +146,11 @@ export default function Navbar({ isLoaded, isMuted, toggleMute }) {
     const navY = useMotionValue(typeof window !== 'undefined' ? window.innerHeight : 1000)
     // Whether the initial entry animation has completed
     const entryDoneRef = useRef(false)
+    /* Real bar height. It was hard-coded to 52px, which is right on desktop
+       but the mobile bar is shorter (~44px, more with a home-indicator inset),
+       so it docked 8px above the bottom edge and left a strip under it. */
+    const navRef = useRef(null)
+    const getNavH = () => navRef.current?.offsetHeight || 52
 
     useEffect(() => {
         const onScroll = () => setIsScrolled(window.scrollY > 40)
@@ -156,7 +161,7 @@ export default function Navbar({ isLoaded, isMuted, toggleMute }) {
     // Entry animation: slide up to sit at the bottom of the viewport
     useEffect(() => {
         if (!isLoaded) return
-        const navH = 52
+        const navH = getNavH()
         const vh = window.visualViewport?.height || window.innerHeight
         const ctrl = animate(navY, vh - navH, {
             duration: 1.6,
@@ -175,7 +180,7 @@ export default function Navbar({ isLoaded, isMuted, toggleMute }) {
         const update = () => {
             if (!entryDoneRef.current) return
             const vh = window.visualViewport?.height || window.innerHeight
-            const navH = 52
+            const navH = getNavH()
             const sentinelTop = sentinel.getBoundingClientRect().top
 
             // sentinel above viewport — clamp at 0 (stuck to top)
@@ -300,6 +305,7 @@ export default function Navbar({ isLoaded, isMuted, toggleMute }) {
         <>
             {/* ─────────────── NAV BAR ─────────────── */}
             <motion.nav
+                ref={navRef}
                 style={{ y: navY }}
                 className="fixed top-0 z-[60] w-full mix-blend-difference text-black"
             >
@@ -449,7 +455,7 @@ export default function Navbar({ isLoaded, isMuted, toggleMute }) {
                                 data-cursor="OPEN"
                             >
                                 {/* Ghost letter backdrop */}
-                                <span className="absolute -left-6 top-1/2 -translate-y-1/2 font-drama italic text-[18vw] opacity-[0.03] pointer-events-none select-none leading-none">
+                                <span className="absolute -left-6 top-1/2 -translate-y-1/2 font-instrument italic text-[18vw] opacity-[0.03] pointer-events-none select-none leading-none">
                                     {link.name.charAt(0)}
                                 </span>
                                 <a

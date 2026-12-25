@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
+import { reportLoad } from '../utils/loadProgress'
 
 const lerp = (a, b, t) => a + (b - a) * t
 
@@ -150,11 +151,18 @@ export default function HeroModel({ className = '', audioDataRef = null, scrollP
                     container.style.opacity = '1'
                     // Paint one frame immediately even if the loop is paused
                     renderer.render(scene, camera)
+                    reportLoad('hero', 1)
                 },
-                undefined,
+                (xhr) => {
+                    // Real download progress when the server sends a length
+                    if (xhr?.lengthComputable && xhr.total > 0) {
+                        reportLoad('hero', 0.3 + 0.6 * (xhr.loaded / xhr.total))
+                    }
+                },
                 (err) => {
                     console.error('GLB load error', err)
                     container.style.opacity = '1'
+                    reportLoad('hero', 1)
                 },
             )
 
@@ -339,7 +347,11 @@ export default function HeroModel({ className = '', audioDataRef = null, scrollP
             })
         }
 
-        run()
+        // No WebGL / decoder failure — never leave the intro waiting on us
+        run().catch((err) => {
+            console.error('Hero scene failed to start', err)
+            reportLoad('hero', 1)
+        })
 
         return () => {
             disposed = true

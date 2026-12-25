@@ -1,6 +1,8 @@
 /* Shared styles for Labs and Logs sub-pages.
    Fonts are loaded via <link> tags in the HTML entry files.  */
 
+@import '../fonts.css';
+
 *, *::before, *::after {
     box-sizing: border-box;
     margin: 0;

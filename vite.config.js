@@ -71,7 +71,7 @@ export default defineConfig(({ mode }) => {
     const env = loadEnv(mode, process.cwd(), '')
     const siteUrl = (
         env.VITE_SITE_URL ||
-        (mode === 'development' ? 'http://localhost:5173' : 'https://example.com')
+        (mode === 'development' ? 'http://localhost:5173' : 'https://haider.digital')
     ).replace(/\/$/, '')
 
     return {
@@ -132,12 +132,17 @@ export default defineConfig(({ mode }) => {
                     ...logArticleHtmlInputs(),
                 },
                 output: {
-                    manualChunks: {
-                        'vendor-three': ['three'],
-                        'vendor-gsap': ['gsap'],
-                        'vendor-motion': ['framer-motion'],
-                        'vendor-react': ['react', 'react-dom'],
-                        'vendor-matter': ['matter-js'],
+                    /* Function form keeps each library strictly in its own chunk.
+                       The object form let shared React helpers land in
+                       vendor-motion, so Labs/Logs downloaded framer-motion
+                       without using it. */
+                    manualChunks(id) {
+                        if (!id.includes('node_modules')) return
+                        if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'vendor-react'
+                        if (id.includes('node_modules/three/')) return 'vendor-three'
+                        if (id.includes('node_modules/gsap/')) return 'vendor-gsap'
+                        if (/node_modules\/(framer-motion|motion-dom|motion-utils)\//.test(id)) return 'vendor-motion'
+                        if (id.includes('node_modules/matter-js/')) return 'vendor-matter'
                     },
                 },
             },

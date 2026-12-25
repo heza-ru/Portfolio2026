@@ -17,3 +17,13 @@ main = "src/worker.js"
 directory = "./dist"
 not_found_handling = "404-page"
 binding = "ASSETS"
+# Without this, matching assets are served before the Worker runs and www never redirects.
+run_worker_first = ["/*", "!/assets/*", "!/fonts/*"]
+
+# Shield hits (src/shield.js) appear in the dashboard under Workers → Logs.
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+invocation_logs = false

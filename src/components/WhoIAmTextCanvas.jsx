@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { prepareWithSegments, layoutNextLine } from '@chenglou/pretext'
 import { cursorState } from '../utils/cursorState'
+import { BIO } from '../data/site'
 
 /* ─── Constants ────────────────────────────────────────────── */
-const BIO = 'A multidisciplinary engineer, designer and consultant — passionate about merging design and engineering to craft smooth, interactive experiences. Building digital products with a focus on motion, performance, and lasting purpose.'
 const MAX_LINES  = 40
 const CURSOR_PAD = 4     // tight padding — just the cursor square itself
 const TRAIL_DECAY = 0.0  // no tail displacement

@@ -1,4 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /backup/
+Disallow: /internal/
 
 Sitemap: https://haider.digital/sitemap.xml

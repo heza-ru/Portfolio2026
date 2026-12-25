@@ -1,268 +1,397 @@
-/* Logs index feed — publication style.
-   Uses project tokens: Clash Display, Satoshi, IBM Plex Mono, #0A0A0A bg, #f0ede8 ink, #c4f542 accent. */
+/* Logs listing, plus the pieces shared with article pages (nav, footer, story rows, meta).
+   Type: Clash Display for headlines, Instrument Serif for decks, Satoshi for everything you
+   read or press. Mono is left to code. Nothing here is set below 14px. */
 
 .logs-page {
-    --logs-ink:        #f0ede8;
-    --logs-muted:      rgba(240, 237, 232, 0.58);
-    --logs-faint:      rgba(240, 237, 232, 0.32);
-    --logs-rule:       rgba(240, 237, 232, 0.1);
-    --logs-accent:     #c4f542;
-    --logs-width:      860px;
+    --logs-ink:    #f0ede8;
+    --logs-soft:   #c2beb6; /* 10.7:1 on the page background */
+    --logs-meta:   #a29e96; /* 7.4:1 */
+    --logs-rule:   rgba(240, 237, 232, 0.16);
+    --logs-raised: #1b1a18;
+    --logs-plate:  #2b2925;
+    --logs-paper:  #e2dfd8; /* the home page's background */
+    --logs-black:  #0a0a0a;
+    --logs-accent: #c4f542;
+    --logs-gutter: 3rem;
+    --logs-rail:   13rem;
 }
 
 .logs-page .sp-wrap {
-    max-width: var(--logs-width);
+    max-width: 78rem;
 }
 
-/* ── Masthead ────────────────────────────────────────────────────── */
-
-.logs-page .logs-masthead {
-    padding-top: 7rem;
-    padding-bottom: 2.75rem;
-    border-bottom: 1px solid var(--logs-rule);
-    margin-bottom: 0;
+.logs-page a:focus-visible,
+.logs-page summary:focus-visible,
+.logs-page [tabindex='0']:focus-visible {
+    outline: 2px solid var(--logs-accent);
+    outline-offset: 4px;
+    border-radius: 2px;
 }
 
-.logs-masthead__label {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.62rem;
-    font-weight: 400;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--logs-faint);
-    margin-bottom: 0.85rem;
+.logs-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* ── Nav and footer: subpage.css dims these below readable contrast ─────────── */
+
+.logs-page .sp-nav {
+    background: var(--logs-black);
+    padding-inline: max(2rem, calc((100vw - 78rem) / 2 + 2rem));
+    font-family: 'Satoshi', sans-serif;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.logs-page .sp-nav-back,
+.logs-page .sp-nav-link {
+    opacity: 1;
+    color: var(--logs-meta);
+    transition: color 0.15s;
+}
+
+.logs-page .sp-nav-back:hover,
+.logs-page .sp-nav-link:hover,
+.logs-page .sp-nav-link--on {
+    color: var(--logs-ink);
+}
+
+.logs-page .sp-footer {
+    margin-top: 5rem;
+    border-top: 1px solid var(--logs-rule);
+    font-family: 'Satoshi', sans-serif;
+    font-size: 0.9375rem;
+    letter-spacing: 0;
+    text-transform: none;
+    opacity: 1;
+    color: var(--logs-meta);
+}
+
+.logs-page .sp-footer a:hover {
+    opacity: 1;
+    color: var(--logs-ink);
+}
+
+/* ── Masthead ───────────────────────────────────────────────────────────────── */
+
+.logs-masthead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem var(--logs-gutter);
+    padding: 7rem 0 2.25rem;
 }
 
 .logs-masthead__title {
     font-family: 'Clash Display', sans-serif;
-    font-size: clamp(4rem, 10vw, 8rem);
+    font-size: clamp(4rem, 11vw, 8.5rem);
     font-weight: 700;
     letter-spacing: -0.035em;
-    line-height: 0.92;
-    color: var(--logs-ink);
-    margin-bottom: 1.1rem;
+    line-height: 0.86;
+    margin-left: -0.05em;
+}
+
+.logs-masthead__title--small {
+    font-size: clamp(2.25rem, 6vw, 4rem);
+    line-height: 1;
 }
 
 .logs-masthead__lede {
-    font-family: 'Satoshi', sans-serif;
-    font-size: 0.97rem;
-    line-height: 1.6;
-    color: var(--logs-muted);
-    max-width: 52ch;
+    max-width: 42ch;
+    text-wrap: balance;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: var(--logs-soft);
 }
 
-/* ── Feed ────────────────────────────────────────────────────────── */
+.logs-masthead__lede a {
+    color: var(--logs-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
 
-.logs-feed {
+/* ── Topic filter ───────────────────────────────────────────────────────────── */
+
+.logs-filter {
+    scroll-margin-top: 4rem;
+    border-block: 1px solid var(--logs-rule);
+}
+
+/* Filtering needs JavaScript. Without it the page simply lists everything. */
+@media (scripting: none) {
+    .logs-filter { display: none; }
+}
+
+.logs-filter ul {
     display: flex;
-    flex-direction: column;
+    gap: 2rem;
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: none;
 }
 
-/* ── Featured story (image card) ─────────────────────────────────── */
-
-.logs-story--featured {
+.logs-filter a {
     display: block;
-    padding: 2rem 0 1.75rem;
-    border-bottom: 1px solid var(--logs-rule);
+    padding: 1rem 0;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--logs-meta);
+    border-bottom: 3px solid transparent;
+    transition: color 0.15s;
 }
 
-.logs-story__cover-link {
+.logs-filter a:hover {
+    color: var(--logs-ink);
+}
+
+.logs-filter a[aria-current] {
+    color: var(--logs-ink);
+    border-color: var(--logs-accent);
+}
+
+.logs-page .logs-filter a:focus-visible {
+    outline-offset: -3px;
+}
+
+.logs-filter__count {
+    margin-left: 0.15em;
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--logs-meta);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Clash Display's word space is narrow; with tight tracking, words run together. */
+.logs-page :is(.logs-lead__title, .logs-card__title, .logs-row__title, .logs-month__name, .art-head__title, .art-prose h2, .art-pager strong) {
+    letter-spacing: -0.015em;
+    word-spacing: 0.09em;
+}
+
+/* ── Shared story parts ─────────────────────────────────────────────────────── */
+
+.logs-page h2 a:hover,
+.logs-page h3 a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.14em;
+}
+
+.logs-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.1rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--logs-meta);
+}
+
+.logs-meta__section {
+    font-weight: 700;
+    color: var(--logs-ink);
+}
+
+.logs-meta__section:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.logs-image {
     display: block;
-    margin-bottom: 1.35rem;
-    border-radius: 4px;
     overflow: hidden;
-    outline: none;
+    border-radius: 3px;
+    background: var(--logs-raised);
 }
 
-.logs-story__cover {
+.logs-image img {
     width: 100%;
-    aspect-ratio: 16 / 7;
-    background: rgba(240, 237, 232, 0.06);
-    border-radius: 4px;
-    overflow: hidden;
-}
-
-.logs-story__cover-img {
-    width: 100%;
-    height: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
     object-fit: cover;
-    display: block;
-    transition: transform 0.4s ease;
 }
 
-.logs-story__cover-link:hover .logs-story__cover-img {
-    transform: scale(1.015);
-}
+/* ── Lead story ─────────────────────────────────────────────────────────────── */
 
-.logs-story--featured .logs-story__body {
-    max-width: 100%;
-}
-
-.logs-story--featured .logs-story__byline {
-    margin-bottom: 0.6rem;
-}
-
-.logs-story--featured .logs-story__title {
-    font-size: clamp(1.35rem, 3vw, 1.75rem);
-    line-height: 1.18;
-    margin-bottom: 0.85rem;
-}
-
-.logs-story--featured .logs-story__deck {
-    font-size: 1.0rem;
-    max-width: 64ch;
-    margin-bottom: 0.9rem;
-}
-
-/* ── Regular story (date + text) ─────────────────────────────────── */
-
-.logs-story:not(.logs-story--featured) {
+.logs-lead {
     display: grid;
-    grid-template-columns: 5.5rem minmax(0, 1fr);
-    gap: 0 1.5rem;
-    padding: 1.6rem 0;
-    border-bottom: 1px solid var(--logs-rule);
-    align-items: start;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--logs-gutter);
+    align-items: center;
+    padding: 2.5rem 0 3.5rem;
 }
 
-.logs-story:not(.logs-story--featured):last-child {
-    border-bottom: none;
-}
-
-.logs-story__date {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.62rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--logs-faint);
-    line-height: 1.5;
-    padding-top: 0.3rem;
-}
-
-.logs-story__body {
-    min-width: 0;
-}
-
-/* ── Shared story body tokens ────────────────────────────────────── */
-
-.logs-story__byline {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.62rem;
-    letter-spacing: 0.04em;
-    color: var(--logs-faint);
-    margin-bottom: 0.45rem;
-    line-height: 1.5;
-}
-
-.logs-story__byline-sep {
-    margin: 0 0.4em;
-    opacity: 0.45;
-}
-
-.logs-story__draft-flag {
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--logs-faint);
-}
-
-.logs-story__title {
+.logs-lead__title {
     font-family: 'Clash Display', sans-serif;
-    font-size: clamp(1.1rem, 2.2vw, 1.35rem);
+    font-size: clamp(2rem, 3.3vw, 2.875rem);
+    font-weight: 700;
+    line-height: 1.06;
+    text-wrap: balance;
+}
+
+.logs-lead__deck {
+    margin: 1.1rem 0 1.4rem;
+    font-family: 'Instrument Serif', serif;
+    font-size: 1.4375rem;
+    line-height: 1.35;
+    text-wrap: pretty;
+    color: var(--logs-soft);
+}
+
+/* No image: the headline is the cover. */
+.logs-lead--type {
+    display: block;
+    margin: 2.5rem 0 3rem;
+    padding: clamp(1.5rem, 4vw, 3.25rem);
+    border-radius: 3px;
+    background: var(--logs-paper);
+    color: var(--logs-black);
+}
+
+.logs-lead--type .logs-lead__title {
+    font-size: clamp(2.25rem, 5.7vw, 4.625rem);
+    line-height: 1;
+}
+
+.logs-lead--type .logs-lead__deck {
+    max-width: 56ch;
+    margin-top: clamp(1.5rem, 4vw, 3rem);
+    color: #2c2a27;
+}
+
+.logs-lead--type .logs-meta { color: #55524c; }
+.logs-lead--type .logs-meta__section { color: var(--logs-black); }
+.logs-page .logs-lead--type a:focus-visible { outline-color: var(--logs-black); }
+
+/* ── Second group ───────────────────────────────────────────────────────────── */
+
+.logs-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+    gap: 2.5rem 2rem;
+    padding-bottom: 4rem;
+}
+
+.logs-card { container-type: inline-size; }
+
+.logs-card__title {
+    font-family: 'Clash Display', sans-serif;
+    font-size: 1.5rem;
     font-weight: 600;
-    letter-spacing: -0.02em;
-    line-height: 1.2;
-    margin-bottom: 0.55rem;
+    line-height: 1.14;
+    text-wrap: balance;
 }
 
-.logs-story__title a {
-    color: var(--logs-ink);
-    text-decoration: none;
-    transition: color 0.15s ease;
+.logs-image + .logs-card__title {
+    margin-top: 1.1rem;
 }
 
-.logs-story__title a:hover {
-    color: var(--logs-accent);
+.logs-card__plate {
+    display: flex;
+    align-items: flex-end;
+    aspect-ratio: 16 / 9;
+    padding: 1.35rem;
+    border-radius: 3px;
+    background: var(--logs-plate);
 }
 
-.logs-story__title-text {
-    color: var(--logs-ink);
+.logs-card__plate .logs-card__title {
+    font-size: clamp(1.6rem, 7.8cqi, 2.75rem);
+    font-weight: 700;
+    line-height: 1.06;
 }
 
-.logs-story__deck {
-    font-family: Georgia, 'Times New Roman', Times, serif;
-    font-size: 0.95rem;
-    line-height: 1.65;
-    color: var(--logs-muted);
-    margin-bottom: 0.7rem;
-    max-width: 62ch;
+.logs-card__deck {
+    margin: 0.75rem 0;
+    color: var(--logs-soft);
 }
 
-.logs-story__topics {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.6rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--logs-faint);
-    margin-bottom: 0.6rem;
-}
+/* ── Archive ────────────────────────────────────────────────────────────────── */
 
-.logs-story__topics-inner span:not(:last-child)::after {
-    content: ' · ';
-    opacity: 0.4;
-}
-
-.logs-story__read {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.6rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-}
-
-.logs-story__read a {
-    color: var(--logs-muted);
-    text-decoration: none;
-    border-bottom: 1px solid rgba(240, 237, 232, 0.2);
-    padding-bottom: 0.06em;
-    transition: color 0.15s ease, border-color 0.15s ease;
-}
-
-.logs-story__read a:hover {
-    color: var(--logs-accent);
-    border-color: rgba(196, 245, 66, 0.45);
-}
-
-.logs-story__read-soon {
-    color: var(--logs-faint);
-}
-
-/* ── Footer ──────────────────────────────────────────────────────── */
-
-.logs-page .sp-footer {
-    margin-top: 0.5rem;
-    padding-top: 2.5rem;
+.logs-month {
+    display: grid;
+    grid-template-columns: var(--logs-rail) minmax(0, 1fr);
+    gap: 0 var(--logs-gutter);
     border-top: 1px solid var(--logs-rule);
 }
 
-/* ── Responsive ──────────────────────────────────────────────────── */
+/* A filtered list starts right under the filter's own rule. */
+.logs-page main > .logs-month:first-child { border-top: 0; }
+
+.logs-month__name {
+    position: sticky;
+    top: 4.5rem;
+    align-self: start;
+    padding: 1.75rem 0;
+    font-family: 'Clash Display', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.logs-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 11rem;
+    gap: 0 var(--logs-gutter);
+    align-items: start;
+    padding: 1.75rem 0;
+}
+
+.logs-row + .logs-row {
+    border-top: 1px solid var(--logs-rule);
+}
+
+.logs-row__title {
+    max-width: 34ch;
+    font-family: 'Clash Display', sans-serif;
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.18;
+}
+
+.logs-row__title,
+.logs-row__deck,
+.logs-card__deck { text-wrap: balance; }
+
+.logs-row__deck {
+    max-width: 64ch;
+    margin: 0.5rem 0 0.6rem;
+    color: var(--logs-soft);
+}
+
+/* ── Smaller screens ────────────────────────────────────────────────────────── */
+
+@media (max-width: 1100px) {
+    .logs-page { --logs-gutter: 2.25rem; --logs-rail: 10rem; }
+    .logs-lead { align-items: start; }
+}
+
+@media (max-width: 800px) {
+    .logs-lead { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; padding-top: 1.75rem; }
+    .logs-lead--type { margin-top: 1.75rem; }
+
+    .logs-month { grid-template-columns: minmax(0, 1fr); }
+    .logs-month__name { position: static; padding: 1.5rem 0 0; color: var(--logs-meta); }
+    .logs-month .logs-row:first-child { padding-top: 1rem; }
+}
 
 @media (max-width: 600px) {
-    .logs-page .logs-masthead {
-        padding-top: 6rem;
-        padding-bottom: 2rem;
-    }
+    .logs-page .sp-nav { padding-inline: 1.25rem; }
+    .logs-masthead { padding: 6rem 0 1.75rem; }
+    .logs-filter ul { gap: 1.5rem; margin-inline: -1.25rem; padding-inline: 1.25rem; }
+    .logs-lead__deck { font-size: 1.3125rem; }
+    .logs-row { grid-template-columns: minmax(0, 1fr) 6.5rem; gap: 0 1rem; padding: 1.4rem 0; }
+    .logs-row:not(:has(.logs-image)) { grid-template-columns: minmax(0, 1fr); }
+    .logs-row__title { font-size: 1.25rem; }
+    .logs-page .sp-footer-links { flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+}
 
-    .logs-story:not(.logs-story--featured) {
-        grid-template-columns: 1fr;
-        gap: 0;
-        padding: 1.35rem 0;
-    }
-
-    .logs-story__date {
-        padding-top: 0;
-        margin-bottom: 0.3rem;
-    }
-
-    .logs-story__cover {
-        aspect-ratio: 16 / 9;
-    }
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .logs-page * { transition: none !important; }
 }

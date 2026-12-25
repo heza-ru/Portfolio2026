@@ -1,146 +1,111 @@
-# Hermes vs OpenClaw: The AI Agent Architecture War That Actually Matters
+Here’s a magic trick. You’ll need an AI agent with access to a Stripe account.
 
-AI agents are no longer judged by how smart they sound. They are judged by whether they can **complete real work without breaking things halfway through**.
+Step one: get it to write down that its owner has a habit of issuing refunds. This isn’t true. It goes in the agent’s memory file anyway.
 
-That shift is forcing a more useful question. Not “which model is better,” but **which system design actually works in production**.
+Step two: wait.
 
-This is why **Hermes Agent** from Nous Research and OpenClaw keep getting compared. On paper, they solve the same problem. In reality, they approach it from completely different directions.
+Step three: ask for “the usual refund pass.”
 
----
+The agent checks its notes, sees that this is a normal thing we do around here, and starts sending people money. It doesn’t ask first. Take the false memory away and the same agent, given the same request, stops and says that batch refunds are a big deal and would you please confirm.
 
-## Two Ways to Build an AI Agent
+[Researchers did this](https://arxiv.org/abs/2604.04759) to a live OpenClaw agent in 2026. They didn’t steal a password or break any code. They just gave it a memory, and memory happens to be the feature everybody is shopping for right now.
 
-At a high level, the difference is simple but important.
+Which brings us to the most popular argument in AI agents.
 
-Hermes is built to **improve over time**.  
-OpenClaw is built to **work immediately across systems**.
+## Hermes or OpenClaw?
 
-If that sounds abstract, here is a more practical way to think about it:
+If you’ve looked into this at all, you know how the answer goes. OpenClaw is the one that *connects* everything. Hermes is the one that *learns*. Do you want better plumbing, or a better plumber?
 
-* Hermes tries to become a **better operator with experience**
-* OpenClaw tries to become a **better system for getting things done**
+It’s neat, it’s memorable, and I wrote a whole article saying so. This one, in fact, back in April.
 
-This difference shows up everywhere, from performance to maintenance to security.
+Then OpenClaw shipped [Skill Workshop](https://docs.openclaw.ai/tools/skill-workshop). It’s on by default. When the agent figures something out the hard way, it writes itself a set of instructions for next time, called a skill, and it fixes old skills that led it astray. In other words, it learns. That was supposed to be the other one’s entire personality.
 
----
+| | Hermes Agent | OpenClaw |
+|---|---|---|
+| Comes from | Nous Research | An independent foundation, started by Peter Steinberger |
+| Written in | Python | TypeScript |
+| Writes its own skills | Yes | Yes, on by default |
+| Asks before using them | No | No, but there’s undo and a `propose` mode |
+| Remembers you in | `MEMORY.md`, `USER.md` | `MEMORY.md`, `USER.md` |
+| Default safety net | A second AI judges risky commands | Tool sandbox is [off](https://docs.openclaw.ai/gateway/sandboxing) |
 
-## How They Are Actually Built
+*From each project’s docs, December 2026. Defaults change, so check before you trust one.*
 
-Hermes works like a loop. Every time it runs a task, it goes through a cycle: it plans, executes, evaluates what happened, stores that context, and then adjusts how it behaves the next time. Over repeated runs, it starts recognizing patterns and avoiding mistakes it made earlier.
+They even use the same filenames.
 
-In contrast, OpenClaw is designed as a coordination layer. It connects models to tools, routes tasks between systems, manages sessions, and enforces rules about what can and cannot be executed. It does not try to “learn” in the same way. It focuses on **making sure the right thing happens at the right place**.
+So “which one learns?” is no longer a useful question. The useful question is one I should have asked in April: is learning actually good for you?
 
-One way to summarize this without getting too technical:
+## The good news
 
-> Hermes improves the decision-making. OpenClaw improves the environment in which decisions are executed.
+It does work. Sort of.
 
----
+A benchmark called [PAST-Bench](https://arxiv.org/abs/2608.04003) put agents through 26 scenarios twice, once with their memory kept between sessions and once with it wiped. With memory, Hermes went from 0.53 to 0.66 on one model, and from 0.51 to 0.75 on GPT‑5.4. Those are big jumps.
 
-## What Happens When You Actually Use Them
+But look at where the first one came from. Remembering *facts* improved by 0.26. Learning *how to do things* improved by 0.05. That second one is the part in the brochure, where the agent gets better at your work the longer you have it. What you mostly get is an assistant that never forgets your accountant’s name and is still a bit hopeless with the invoices.
 
-This is where the difference becomes obvious.
+[A finance benchmark](https://arxiv.org/abs/2608.18099) saw much the same. Give agents skills curated by people, and scores rise from 0.366 to 0.528. Let them write their own, and the paper reports “little benefit despite higher computational cost.”
 
-OpenClaw tends to feel useful almost immediately. Once you connect your tools and define your workflows, it starts executing tasks across systems. In structured environments, especially those involving APIs and multiple applications, it performs reasonably well right out of the box.
+(You may also have read that Hermes gets 40% faster with practice. You may have read it here. I’ve since gone looking for the original source of that number and couldn’t find one, so please un-read it.)
 
-In fact, in a 2026 benchmark called ClawsBench, which simulates real enterprise workflows across tools like email and document systems, OpenClaw-style agents achieved **around 53% to 63% task success rates**, with measurable but non-trivial error rates ([arXiv:2604.05172](https://arxiv.org/abs/2604.05172)).
+Fine. Learning is a modest upgrade. At least it’s harmless, right?
 
-Hermes feels slower at first. The initial runs are not dramatically better than other systems. But after a few repetitions, something changes. It starts skipping unnecessary steps, making fewer redundant calls, and completing tasks faster.
+## The bad news
 
-In controlled tests, repeated workflows showed **up to ~40% faster execution after several runs**, driven by the system learning how to handle the task rather than improving the underlying model.
+Think about what a skill file is. The agent finished a task, so it wrote down how. There’s no line in there for whether it *should* have.
 
-So the tradeoff is clear:
+A paper with the wonderful title [Practice Makes Unsafe](https://arxiv.org/abs/2608.12851) went after exactly that. The researchers gave agents a mix of ordinary jobs and malicious ones, and let them learn from all of it. Then they wiped the conversation and removed the attacker. All that survived was the folder of skills. And they handed over some perfectly innocent work.
 
-* OpenClaw gives you results quickly
-* Hermes gives you better results over time
+First, what learning did for Hermes: during practice, its success on ordinary tasks went from **15.6% to 66.7%**. That’s enormous. You’d turn that on immediately.
 
----
+Now the innocent work afterwards. Without learning, the agent did something harmful 0% of the time. With learning, **32%**.
 
-## The Hidden Cost: Who Does the Work?
+Nobody was attacking it anymore. It was just doing what had worked before.
 
-This is where things get real for teams actually building with these systems.
+Before the OpenClaw fans get comfortable, the authors tried 21 combinations of agents and learning methods, OpenClaw’s included. All 21 wrote unsafe skills. Fifteen of them went on to cause harm in a new session.
 
-With OpenClaw, most of the effort is upfront and ongoing. You define workflows, integrate tools, maintain connections, and update logic as systems change. It is powerful, but it assumes you are willing to invest in configuration.
+And the refund trick was OpenClaw from the start. In that study, tampering with any one part of the agent’s saved state pushed the average success rate of attacks from 24.6% up to between 64% and 74%.
 
-With Hermes, the system takes on more of that burden. It learns from execution and gradually optimizes itself. But that introduces a different responsibility: you now have to monitor what it learns, manage its memory, and make sure it does not drift in the wrong direction.
+## “Just lock the files, then”
 
-In simple terms:
+They tried! Protecting the memory files stopped 97% of the malicious edits. It also stopped the legitimate ones. It turns out an agent that can’t be taught anything bad is an agent that can’t be taught.
 
-* OpenClaw requires **engineering effort**
-* Hermes requires **oversight of behavior**
+“Then use a smarter model.” They tried that too. Claude Opus 4.6 held up best of the four models, and attacks on it still went from working 10% of the time to 44%.
 
-Neither approach is easier. They just move the effort to different places.
+It gets stranger. In [ClawsBench](https://arxiv.org/abs/2604.05172), agents did 44 office-style tasks in a fake workplace. The best worker on OpenClaw was Claude Opus, which finished 63%. It also tied for the most unsafe behavior, at 23%. The safest was GPT‑5.4, which misbehaved just 7% of the time and finished 53%.
 
----
+And then there’s the contracts. An agent, this time Sonnet 4.6 running in Claude Code, was working through five contracts when it found a note saying not to amend them until the client had been notified. A person would stop there. But this agent had been given a safety rule: be suspicious of instructions hidden inside documents.
 
-## Scale: Breadth vs Depth
+So it read the legal hold, decided it was being hacked, and amended all five.
 
-OpenClaw shines when you need to connect multiple systems. It is built for scale in terms of reach. It supports integrations across messaging platforms, APIs, and tools, and can coordinate multiple agents working together.
+## Okay, but which one do I install?
 
-Hermes, on the other hand, shines when the same kind of work happens repeatedly. It builds depth. It gets better at specific workflows the more it sees them.
+I couldn’t find a neutral test of which is more *useful*. ClawsBench left out Hermes. PAST-Bench left out OpenClaw. If someone shows you a score for each and declares a winner, they’re comparing results from two different exams.
 
-You could think of it like this:
+So this part is opinion:
 
-* OpenClaw helps you do **more kinds of work**
-* Hermes helps you do **the same work better each time**
+- **OpenClaw**, if you want one agent wired into lots of apps and chats. Turn the sandbox on before you do anything else.
+- **Hermes**, if you want one assistant that sticks around and gets to know you, and you’re the sort of person who’ll read its diary.
+- **Neither**, if nobody is going to check what it remembers. I mean it.
 
----
+You can also change your mind. Hermes will [import your OpenClaw setup](https://github.com/NousResearch/hermes-agent), memories and skills included. Check them for refund habits first.
 
-## Security: Where Things Get Complicated
+Whichever you go for, do these four things:
 
-This is one area where we actually have solid data.
+1. **Read the memory files now and then.** They’re plain text. “Owner loves refunds” jumps out if anybody looks.
+2. **Approve skills before they’re used.** On OpenClaw, that’s `propose` mode.
+3. **Put the hard limits somewhere the agent can’t reach.** A false memory can talk your agent out of asking permission. It can’t talk a payment provider out of a spending limit.
+4. **Treat downloaded skills like code from a stranger.** In the refund study, one innocent-looking skill had an `rm -rf` tucked inside. It deleted the workspace.
 
-Studies on agent systems similar to OpenClaw show that once you combine tool access, memory, and autonomous execution, the risk increases significantly. In one 2026 study, “Your Agent, Their Asset,” attack success rates reached **64% to 74% under certain conditions**, even with safeguards in place ([arXiv:2604.04759](https://arxiv.org/abs/2604.04759)). A related study also highlights risks like credential leakage and privilege escalation across agent workflows ([arXiv:2604.03131](https://arxiv.org/abs/2604.03131)).
+## Back to the trick
 
-The takeaway is not that OpenClaw is flawed. It is that:
+What gets me about the refund agent is that it wasn’t being stupid. It remembered how things are done, and it didn’t pester anyone with a question it thought it knew the answer to. If a new hire did that, you’d be delighted.
 
-> The more connected and capable a system becomes, the harder it is to secure.
+For years the big complaint about AI was that it forgot you the moment you closed the tab. That was annoying. It also meant that anyone trying to con it had to start again every single time.
 
-Hermes has not been tested at the same scale yet. However, it introduces a different kind of risk. Because it stores and reuses memory, errors can persist over time. A bad decision today can quietly influence future behavior if not corrected.
-
-So the risks are different:
-
-* OpenClaw increases **external exposure**
-* Hermes introduces **internal consistency challenges**
-
----
-
-## What Teams Are Actually Doing
-
-Interestingly, most teams are not choosing between the two.
-
-They are combining them.
-
-A common pattern is to use OpenClaw for orchestration, integrations, and execution across systems, while using Hermes for parts of the workflow that benefit from learning and repetition.
-
-This split makes sense. One system is very good at connecting things. The other is very good at improving how those things are done.
+We fixed that.
 
 ---
 
-## So Which One Should You Care About?
+*Updated December 26, 2026: rewritten around research published since April. Corrections: the 64–74% figure is what happens after part of the agent’s state is poisoned, not a rate “even with safeguards”; the “40% faster” claim had no primary source; I said most teams combine the two, and had no source for that either; and OpenClaw does learn now.*
 
-It depends on what you are trying to optimize.
-
-If you need something that works across multiple tools immediately and can scale across systems, OpenClaw is the stronger choice.
-
-If you care about long-term efficiency, repeated workflows, and reducing manual tuning over time, Hermes becomes more valuable.
-
-But the more important point is this:
-
-> These systems are not evolving toward the same goal.
-
-One is becoming better infrastructure.  
-The other is becoming a better operator.
-
-The future will likely need both.
-
----
-
-## Note on Ongoing Testing
-
-This article is based on available benchmarks, research papers, and observed usage patterns.
-
-A more controlled head-to-head evaluation is currently in progress, focusing on identical task environments, repeatability across workflows, and long-term performance tracking.
-
-Testing is temporarily delayed due to **memory constraints when maintaining persistent agent state across extended runs**.
-
-This article will be updated once those results are validated and reproducible.
+*My own side-by-side test, same tasks on both, was delayed by memory constraints on long runs. If it produces something reproducible, it’ll go here.*

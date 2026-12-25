@@ -1,99 +1,68 @@
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import { imageDimensions } from '../utils/logIndex'
 import { getArticleMarkdown, rewriteRelativeMediaPaths } from './logArticleSources'
+import { rehypeArticle } from './rehypeArticle'
 
-/** Drop remark/hast props that must not reach the DOM. */
-function mdProps(props) {
-    const { node: _node, children, ...rest } = props
-    return { children, ...rest }
+/** Drop react-markdown's hast node, which must not reach the DOM. */
+function dom({ node: _node, ...rest }) {
+    return rest
 }
 
-const markdownComponents = {
-    h1: props => <h1 className="logs-article__h1" {...mdProps(props)} />,
-    h2: props => <h2 className="logs-article__h2" {...mdProps(props)} />,
-    h3: props => <h3 className="logs-article__h3" {...mdProps(props)} />,
-    p: props => <p className="logs-article__p" {...mdProps(props)} />,
-    strong: props => <strong className="logs-article__strong" {...mdProps(props)} />,
-    em: props => <em className="logs-article__em" {...mdProps(props)} />,
-    ul: props => <ul className="logs-article__ul" {...mdProps(props)} />,
-    ol: props => <ol className="logs-article__ol" {...mdProps(props)} />,
-    li: props => <li {...mdProps(props)} />,
-    blockquote: props => (
-        <blockquote className="logs-article__quote" {...mdProps(props)} />
-    ),
-    hr: () => <hr className="logs-article__hr" />,
-    a: ({ href, children }) => {
-        const external = typeof href === 'string' && href.startsWith('http')
-        return (
-            <a
-                className="logs-article__a"
-                href={href}
-                {...(external
-                    ? { target: '_blank', rel: 'noopener noreferrer' }
-                    : {})}
-            >
-                {children}
-            </a>
-        )
-    },
-    pre: props => <pre className="logs-article__pre" {...mdProps(props)} />,
-    code(props) {
-        const { className, children, ...rest } = mdProps(props)
-        const isFence = Boolean(
-            className && String(className).includes('language-'),
-        )
-        if (isFence) {
-            return (
-                <code className={className} {...rest}>
-                    {children}
-                </code>
-            )
-        }
-        return (
-            <code className="logs-article__code" {...rest}>
-                {children}
-            </code>
-        )
-    },
-    img: ({ src, alt, title }) => {
-        return (
-            <figure className="logs-article__figure">
-                <img
-                    className="logs-article__img"
-                    src={src}
-                    alt={alt ?? ''}
-                    title={title}
-                    loading="lazy"
-                    decoding="async"
-                />
-            </figure>
-        )
-    },
-    table: props => (
-        <div className="logs-article__table-wrap">
-            <table className="logs-article__table" {...mdProps(props)} />
-        </div>
-    ),
-    thead: props => <thead {...mdProps(props)} />,
-    tbody: props => <tbody {...mdProps(props)} />,
-    tr: props => <tr {...mdProps(props)} />,
-    th: props => <th {...mdProps(props)} />,
-    td: props => <td {...mdProps(props)} />,
-}
-
-export function LogArticleContent({ postId }) {
-    const raw = getArticleMarkdown(postId)
-    if (raw == null) {
-        return null
-    }
-    const md = rewriteRelativeMediaPaths(raw, postId)
+/** Section heading that links to itself, so a reader can copy the address of a section. */
+function SectionHeading(props) {
+    const { node, id, children } = props
+    const hasLink = node.children.some(n => n.tagName === 'a')
     return (
-        <Markdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
-            {md}
-        </Markdown>
+        <h2 id={id}>
+            {hasLink ? children : <a href={`#${id}`} className="art-anchor">{children}</a>}
+        </h2>
     )
 }
 
-export function hasArticleMarkdown(postId) {
-    return getArticleMarkdown(postId) != null
+const components = {
+    /* The page header owns the only h1. */
+    h1: SectionHeading,
+    h2: SectionHeading,
+    a: ({ href, children }) => (
+        <a href={href} {...(href?.startsWith('http') && { target: '_blank', rel: 'noopener noreferrer' })}>
+            {children}
+        </a>
+    ),
+    img: ({ src, alt, title }) => (
+        <img
+            src={src}
+            alt={alt ?? ''}
+            title={title}
+            {...imageDimensions(src)}
+            loading="lazy"
+            decoding="async"
+        />
+    ),
+    /* Focusable so that keyboard users can scroll wide content sideways. */
+    pre: props => <pre tabIndex={0} {...dom(props)} />,
+    table: props => (
+        <div className="art-table" role="region" aria-label="Table" tabIndex={0}>
+            <table {...dom(props)} />
+        </div>
+    ),
+}
+
+/**
+ * Renders an article once and reports the headings it found, so the table of contents
+ * cannot disagree with the ids in the body. null when there is no article.md.
+ * @returns {{ body: import('react').ReactElement, toc: { id: string, text: string }[] } | null}
+ */
+export function renderArticle(post) {
+    const raw = getArticleMarkdown(post.id)
+    if (raw == null) return null
+    const toc = []
+    /* Markdown is a plain synchronous function without hooks; calling it fills `toc`. */
+    const body = Markdown({
+        children: rewriteRelativeMediaPaths(raw, post.id),
+        remarkPlugins: [remarkGfm],
+        rehypePlugins: [[rehypeArticle, { title: post.title, toc }]],
+        components,
+    })
+    return { body, toc }
 }

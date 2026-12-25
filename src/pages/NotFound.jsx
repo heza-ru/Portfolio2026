@@ -1,18 +1,13 @@
-import { useEffect } from 'react'
 import './subpage.css'
 
 export default function NotFound() {
-    useEffect(() => {
-        document.title = '404 — Mohammad Haider'
-    }, [])
-
     return (
         <>
             <nav className="sp-nav">
                 <a href="/" className="sp-nav-back">← haider.digital</a>
                 <div className="sp-nav-right">
-                    <a href="/labs" className="sp-nav-link">Labs</a>
-                    <a href="/logs" className="sp-nav-link">Logs</a>
+                    <a href="/labs/" className="sp-nav-link">Labs</a>
+                    <a href="/logs/" className="sp-nav-link">Logs</a>
                 </div>
             </nav>
 

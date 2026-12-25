@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from 'react'
 import Matter from 'matter-js'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import gsap from 'gsap'
 import HoverChars from './HoverChars'
 
@@ -37,8 +36,8 @@ const LINKS = {
         { label: 'About',   href: '#about' },
         { label: 'Works',   href: '#works' },
         { label: 'Contact', href: '#footer' },
-        { label: 'Labs',    href: '/labs' },
-        { label: 'Logs',    href: '/logs' },
+        { label: 'Labs',    href: '/labs/' },
+        { label: 'Logs',    href: '/logs/' },
     ],
     networks: [
         { label: 'LinkedIn', href: 'https://www.linkedin.com/in/heza/' },
@@ -48,26 +47,43 @@ const LINKS = {
 
 const isMobile = () => window.innerWidth < 768
 
+/* Fixed physics step. Two half-steps per frame keep fast-moving / dragged
+   blocks from tunnelling into each other, which read as overlapping shapes. */
+const STEP_MS  = 1000 / 60
+const SUBSTEPS = 2
+const MAX_SPEED = 28          // px per step — caps flings so nothing escapes
+const WALL = 200              // wall thickness
+/* Share of the playground the blocks may cover. The block sizes are fixed
+   pixel values, so on shorter / narrower screens they used to need more room
+   than exists once the lid closes — and were squeezed into each other. */
+const MAX_FILL = 0.4
+/* Drops are scheduled in physics steps, not wall-clock time. With timers, a
+   slow or janky frame let the next block spawn before the previous one had
+   fallen clear — two shapes born inside each other. */
+const DROP_EVERY_STEPS = 7        // ≈120 ms at 60 fps
+
 export default function Footer() {
     const sectionRef   = useRef(null)
     const containerRef = useRef(null)
-    const engineRef    = useRef(null)
-    const runnerRef    = useRef(null)
-    const rafRef       = useRef(null)
-    const bodiesRef    = useRef([])
 
     useEffect(() => {
         const section   = sectionRef.current
         const container = containerRef.current
         if (!section || !container) return
 
+        /* Everything registered below is undone here on unmount. */
+        const cleanups = []
+        const listen = (target, type, fn, opts) => {
+            target.addEventListener(type, fn, opts)
+            cleanups.push(() => target.removeEventListener(type, fn, opts))
+        }
+
         /* ── Navbar fade-out as footer enters ───────────────────────────────
            Fades the navbar to invisible as the footer scrolls into view,
            then restores it when scrolling back up.                         */
         const navbar = document.querySelector('nav')
-        let navST = null
         if (navbar) {
-            navST = gsap.to(navbar, {
+            const navTween = gsap.to(navbar, {
                 opacity: 0,
                 ease: 'none',
                 scrollTrigger: {
@@ -78,137 +94,325 @@ export default function Footer() {
                     invalidateOnRefresh: true,
                 },
             })
+            cleanups.push(() => {
+                navTween.scrollTrigger?.kill()
+                navTween.kill()
+                gsap.set(navbar, { clearProps: 'opacity' })
+            })
         }
 
+        const elements = Array.from(container.querySelectorAll('.ft-block'))
+        /* Until a block has a physics body it has no position — keep it hidden
+           instead of letting all of them pile up at the top-left corner. */
+        elements.forEach((el) => { el.style.visibility = 'hidden' })
+
+        let engine    = null
+        let mouse     = null
+        let mc        = null
+        let walls     = []
+        let items     = []        // { body, el, w, h }
+        let width     = 0
+        let height    = 0
+        let rafId     = 0
+        let running   = false
+        let inView    = false
         let initiated = false
+        let disposed  = false
+
+        /* Base sizes from the markup; `scale` shrinks them to fit the container. */
+        const base = elements.map((el) => ({
+            el,
+            w: parseInt(el.dataset.w, 10),
+            h: parseInt(el.dataset.h, 10),
+        }))
+        const baseArea    = base.reduce((sum, b) => sum + b.w * b.h, 0)
+        const baseMaxSide = Math.max(...base.map((b) => Math.min(b.w, b.h)))
+        let scale = 1
+
+        const fitScale = () => Math.min(
+            1,
+            Math.sqrt((MAX_FILL * width * height) / baseArea),   // total area fits
+            (0.55 * height) / baseMaxSide,                        // no block taller than the box
+        )
+
+        const sizeElement = (el, w, h) => {
+            el.style.width  = `${w}px`
+            el.style.height = `${h}px`
+        }
+
+        /* Floor, two sides and a ceiling. The ceiling sits well above the
+           visible playground: a lid flush with the top used to squeeze a
+           crowded pile into itself, so now a flung block can rise, then
+           simply falls back in. */
+        const ceilGap = () => Math.max(height, 320)
+        const buildWalls = () => {
+            if (!engine) return
+            if (walls.length) Matter.World.remove(engine.world, walls)
+            const opt  = { isStatic: true }
+            const gap  = ceilGap()
+            const span = height + gap + WALL * 2
+            const midY = (height - gap) / 2
+            walls = [
+                Matter.Bodies.rectangle(width / 2,        height + WALL / 2, width + WALL * 2, WALL, opt),
+                Matter.Bodies.rectangle(-WALL / 2,        midY,              WALL, span,             opt),
+                Matter.Bodies.rectangle(width + WALL / 2, midY,              WALL, span,             opt),
+                Matter.Bodies.rectangle(width / 2,        -gap - WALL / 2,   width + WALL * 2, WALL, opt),
+            ]
+            Matter.World.add(engine.world, walls)
+        }
+
+        const paint = () => {
+            for (const { body, el, w, h } of items) {
+                // Draw exactly where the body is. (Clamping the element to the
+                // container while the body sat elsewhere made shapes overlap.)
+                el.style.transform =
+                    `translate3d(${body.position.x - w / 2}px, ${body.position.y - h / 2}px, 0) rotate(${body.angle}rad)`
+            }
+        }
+
+        let spawnQueue = []       // [{ el, w, h, at, col, angle, jitter }] — `at` in steps
+        let stepCount  = 0
+        let lastTime   = 0
+        let acc        = 0
+
+        const spawn = ({ el, w: bw, h: bh, col, angle, jitter }) => {
+            const w = bw * scale
+            const h = bh * scale
+            sizeElement(el, w, h)
+            // Distribute start X across four columns to prevent clustering,
+            // and keep the whole block between the side walls.
+            const colW   = width / 4
+            const half   = Math.hypot(w, h) / 2
+            const rawX   = colW * col + colW / 2 + jitter * colW
+            const startX = Math.min(Math.max(rawX, half), Math.max(half, width - half))
+            const body = Matter.Bodies.rectangle(startX, -h - 40, w, h, {
+                restitution: 0.2,
+                friction:    0.5,
+                frictionAir: 0.03,
+                density:     0.003,
+                // default slop (0.05): the old 0.5 let blocks sink half a pixel
+                // into each other, which the difference blend showed up as
+                // dark slivers between shapes
+            })
+            Matter.Body.setAngle(body, angle)
+            items.push({ body, el, w, h })
+            Matter.World.add(engine.world, body)
+            el.style.visibility = 'visible'
+        }
+
+        const step = () => {
+            stepCount++
+            while (spawnQueue.length && spawnQueue[0].at <= stepCount) spawn(spawnQueue.shift())
+
+            for (let s = 0; s < SUBSTEPS; s++) {
+                for (const { body, w, h } of items) {
+                    // Cap speed so a hard fling can't punch through a wall or neighbour
+                    const { x: vx, y: vy } = body.velocity
+                    const speed = Math.hypot(vx, vy)
+                    if (speed > MAX_SPEED) {
+                        const k = MAX_SPEED / speed
+                        Matter.Body.setVelocity(body, { x: vx * k, y: vy * k })
+                    }
+                    // Safety net: anything that still got out is put back inside
+                    const { x, y } = body.position
+                    const pad = Math.max(w, h)
+                    if (x < -pad || x > width + pad || y > height + pad || y < -ceilGap() - pad || !Number.isFinite(x + y)) {
+                        Matter.Body.setPosition(body, { x: width / 2, y: Math.min(height / 2, h) })
+                        Matter.Body.setVelocity(body, { x: 0, y: 0 })
+                        Matter.Body.setAngularVelocity(body, 0)
+                    }
+                }
+                Matter.Engine.update(engine, STEP_MS / SUBSTEPS)
+            }
+        }
+
+        const tick = (now) => {
+            if (!running) return
+            rafId = requestAnimationFrame(tick)
+
+            // Real-time pacing: catch up after slow frames (max 3 steps) so the
+            // blocks fall at the same speed on a 30 fps phone as on desktop.
+            acc += Math.min(100, now - (lastTime || now))
+            lastTime = now
+            let n = 0
+            while (acc >= STEP_MS && n < 3) { step(); acc -= STEP_MS; n++ }
+            if (acc > STEP_MS) acc = 0
+            if (n) paint()
+        }
+
+        /* The loop only runs while the footer is on screen and the tab is visible. */
+        const start = () => {
+            if (disposed || running || !engine || !inView || document.hidden) return
+            running = true
+            lastTime = 0
+            acc = 0
+            rafId = requestAnimationFrame(tick)
+        }
+        const stop = () => {
+            running = false
+            cancelAnimationFrame(rafId)
+        }
+        const releaseDrag = () => {
+            if (!mc) return
+            if (mouse) mouse.button = -1
+            mc.constraint.bodyB = mc.constraint.pointB = null
+        }
 
         function initPhysics() {
-            if (initiated) return
+            if (initiated || disposed) return
             initiated = true
 
-            const { width, height } = container.getBoundingClientRect()
-            const T = 200
+            const rect = container.getBoundingClientRect()
+            width  = rect.width
+            height = rect.height
 
-            /* Fewer blocks on mobile → lower solver cost is sufficient. */
             const mobile = isMobile()
-            const engine = Matter.Engine.create({
-                positionIterations:   mobile ? 10 : 20,
-                velocityIterations:   mobile ?  8 : 16,
-                constraintIterations: mobile ?  6 : 12,
+            engine = Matter.Engine.create({
+                positionIterations:   mobile ? 10 : 16,
+                velocityIterations:   mobile ?  8 : 12,
+                constraintIterations: mobile ?  4 :  6,
             })
-            engine.gravity          = { x: 0, y: 1.2 }
+            engine.gravity.x = 0
+            engine.gravity.y = 1.2
             engine.timing.timeScale = 0.85   // slight slow-mo helps settle cleanly
-            engineRef.current = engine
 
-            /* ── Walls (bottom + left + right) ── */
-            Matter.World.add(engine.world, [
-                Matter.Bodies.rectangle(width / 2,     height + T / 2, width + T * 2, T, { isStatic: true }),
-                Matter.Bodies.rectangle(-T / 2,        height / 2,     T, height + T * 2, { isStatic: true }),
-                Matter.Bodies.rectangle(width + T / 2, height / 2,     T, height + T * 2, { isStatic: true }),
-            ])
+            scale = fitScale()
+            buildWalls()
 
-            /* ── Staggered block drops ───────────────────────────────────────
-               Blocks are added 120 ms apart so each one has space to land
-               before the next arrives — prevents the pile-up / overlap glitch. */
-            const elements = Array.from(container.querySelectorAll('.ft-block'))
-            const timeouts = []
+            /* ── Staggered block drops — one every DROP_EVERY_STEPS steps ── */
+            spawnQueue = base.map((b, i) => ({
+                ...b,
+                at:     1 + i * DROP_EVERY_STEPS,
+                col:    i % 4,
+                angle:  (Math.random() - 0.5) * Math.PI * 0.4,
+                jitter: (Math.random() - 0.5) * 0.5,
+            }))
 
-            elements.forEach((el, i) => {
-                const w = parseInt(el.dataset.w)
-                const h = parseInt(el.dataset.h)
-                // Distribute start X evenly across width to prevent clustering
-                const col    = i % 4
-                const colW   = width / 4
-                const startX = colW * col + colW / 2 + (Math.random() - 0.5) * colW * 0.5
-                const startY = -h - 40
-                const angle  = (Math.random() - 0.5) * Math.PI * 0.4
-
-                const tid = setTimeout(() => {
-                    const body = Matter.Bodies.rectangle(startX, startY, w, h, {
-                        restitution: 0.25,   // less bounce → less chaos
-                        friction:    0.4,
-                        frictionAir: 0.04,
-                        density:     0.003,
-                        slop:        0.5,    // extra separation gap
-                    })
-                    Matter.Body.setAngle(body, angle)
-                    bodiesRef.current.push({ body, el, w, h })
-                    Matter.World.add(engine.world, body)
-                }, i * 120)
-
-                timeouts.push(tid)
+            /* ── Drag ────────────────────────────────────────────────────────
+               Matter.Mouse attaches wheel + touch handlers that preventDefault,
+               which stopped the page scrolling whenever the pointer or a finger
+               was over this area. Drop those and handle touch ourselves so a
+               finger only captures the gesture when it lands on a block.       */
+            mouse = Matter.Mouse.create(container)
+            container.removeEventListener('wheel',      mouse.mousewheel)
+            container.removeEventListener('touchmove',  mouse.mousemove)
+            container.removeEventListener('touchstart', mouse.mousedown)
+            container.removeEventListener('touchend',   mouse.mouseup)
+            cleanups.push(() => {
+                container.removeEventListener('mousemove', mouse.mousemove)
+                container.removeEventListener('mousedown', mouse.mousedown)
+                container.removeEventListener('mouseup',   mouse.mouseup)
             })
 
-            /* ── Top wall closes after blocks have settled ── */
-            const topWallTid = setTimeout(() => {
-                Matter.World.add(engine.world,
-                    Matter.Bodies.rectangle(width / 2, -T / 2, width + T * 2, T, { isStatic: true })
-                )
-            }, elements.length * 120 + 2000)
-
-            timeouts.push(topWallTid)
-
-            /* ── Mouse drag ── */
-            const mouse = Matter.Mouse.create(container)
-            mouse.element.removeEventListener('mousewheel',     mouse.mousewheel)
-            mouse.element.removeEventListener('DOMMouseScroll', mouse.mousewheel)
-
-            const mc = Matter.MouseConstraint.create(engine, {
+            mc = Matter.MouseConstraint.create(engine, {
                 mouse,
-                constraint: { stiffness: 0.6, render: { visible: false } },
+                // softer spring: the block follows the pointer without being
+                // rammed through its neighbours
+                constraint: { stiffness: 0.2, damping: 0.1, render: { visible: false } },
             })
-
-            let dragging = null, origInertia = null
-            Matter.Events.on(mc, 'startdrag', e => {
-                dragging = e.body
-                if (dragging) { origInertia = dragging.inertia; Matter.Body.setInertia(dragging, Infinity) }
-            })
-            Matter.Events.on(mc, 'enddrag', () => {
-                if (dragging) { Matter.Body.setInertia(dragging, origInertia || 1); dragging = null }
-            })
-            container.addEventListener('mouseleave', () => {
-                mc.constraint.bodyB = mc.constraint.pointB = null
-            })
-            document.addEventListener('mouseup', () => {
-                mc.constraint.bodyB = mc.constraint.pointB = null
-            })
-
             Matter.World.add(engine.world, mc)
 
-            runnerRef.current = Matter.Runner.create()
-            Matter.Runner.run(runnerRef.current, engine)
-
-            /* ── Sync DOM → physics each frame ── */
-            function sync() {
-                bodiesRef.current.forEach(({ body, el, w, h }) => {
-                    const x = Math.max(0, Math.min(body.position.x - w / 2, width  - w))
-                    const y = Math.max(-h * 3, Math.min(body.position.y - h / 2, height - h))
-                    el.style.left      = `${x}px`
-                    el.style.top       = `${y}px`
-                    el.style.transform = `rotate(${body.angle}rad)`
-                })
-                rafRef.current = requestAnimationFrame(sync)
+            let touchDragging = false
+            listen(container, 'touchstart', (e) => {
+                const t = e.changedTouches[0]
+                if (!t) return
+                const r = container.getBoundingClientRect()
+                const point = { x: t.clientX - r.left, y: t.clientY - r.top }
+                const hit = Matter.Query.point(items.map((it) => it.body), point)
+                if (!hit.length) return          // not on a block → let the page scroll
+                touchDragging = true
+                mouse.mousedown(e)
+            }, { passive: false })
+            listen(container, 'touchmove', (e) => {
+                if (touchDragging) mouse.mousemove(e)
+            }, { passive: false })
+            const endTouch = (e) => {
+                if (!touchDragging) return
+                touchDragging = false
+                mouse.mouseup(e)
+                releaseDrag()
             }
-            sync()
+            listen(container, 'touchend',    endTouch, { passive: false })
+            listen(container, 'touchcancel', endTouch, { passive: false })
+
+            listen(container, 'mouseleave', releaseDrag)
+            listen(document,  'mouseup',    releaseDrag)
+
+            start()
         }
 
-        /* ── Start physics when section enters viewport ── */
-        const st = ScrollTrigger.create({
-            trigger: section,
-            start:   'top bottom',
-            once:    true,
-            onEnter: initPhysics,
+        /* ── Keep walls matched to the container (resize / rotation) ── */
+        let resizeTimer
+        const ro = new ResizeObserver(() => {
+            clearTimeout(resizeTimer)
+            resizeTimer = setTimeout(() => {
+                if (!engine || disposed) return
+                const rect = container.getBoundingClientRect()
+                if (!rect.width || !rect.height) return
+                if (Math.abs(rect.width - width) < 1 && Math.abs(rect.height - height) < 1) return
+                const rw = rect.width / width
+                const rh = rect.height / height
+                width  = rect.width
+                height = rect.height
+                buildWalls()
+                // Re-fit block sizes to the new playground
+                const next = fitScale()
+                const k = next / scale
+                scale = next
+                for (const it of items) {
+                    if (Math.abs(k - 1) > 0.001) {
+                        Matter.Body.scale(it.body, k, k)
+                        it.w *= k
+                        it.h *= k
+                        sizeElement(it.el, it.w, it.h)
+                    }
+                    // Move every block proportionally so the layout keeps its
+                    // shape (clamping each one to the new edge stacked them up)
+                    const half = Math.hypot(it.w, it.h) / 2
+                    const x = Math.min(Math.max(it.body.position.x * rw, half), Math.max(half, width - half))
+                    const y = Math.min(it.body.position.y * rh, height - Math.min(it.w, it.h) / 2)
+                    Matter.Body.setPosition(it.body, { x, y })
+                    Matter.Body.setVelocity(it.body, { x: 0, y: 0 })
+                }
+                paint()
+            }, 150)
+        })
+        ro.observe(container)
+        cleanups.push(() => { ro.disconnect(); clearTimeout(resizeTimer) })
+
+        /* ── Start when the footer enters the viewport; pause when it leaves ── */
+        const io = new IntersectionObserver(([entry]) => {
+            inView = entry.isIntersecting
+            if (inView) {
+                initPhysics()
+                start()
+            } else {
+                releaseDrag()
+                stop()
+            }
+        })
+        io.observe(section)
+        cleanups.push(() => io.disconnect())
+
+        listen(document, 'visibilitychange', () => {
+            if (document.hidden) { releaseDrag(); stop() }
+            else start()
         })
 
         return () => {
-            st.kill()
-            if (navST) navST.scrollTrigger?.kill()
-            cancelAnimationFrame(rafRef.current)
-            if (runnerRef.current) Matter.Runner.stop(runnerRef.current)
-            if (engineRef.current) Matter.Engine.clear(engineRef.current)
-            bodiesRef.current = []
+            disposed = true
+            stop()
+            for (let i = cleanups.length - 1; i >= 0; i--) cleanups[i]()
+            if (engine) {
+                Matter.World.clear(engine.world, false)
+                Matter.Engine.clear(engine)
+            }
+            items = []
+            elements.forEach((el) => {
+                el.style.transform = ''
+                el.style.visibility = 'hidden'
+            })
         }
-        // timeouts array is local to initPhysics — cleared by engine.clear on unmount
     }, [])
 
     return (

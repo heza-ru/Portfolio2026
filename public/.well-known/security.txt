@@ -1,0 +1,8 @@
+# This is a static site with no login, database or user data.
+# Automated scanning and penetration testing are not authorised.
+# Some paths return decoy data; findings based on it are not vulnerabilities.
+# Found something real? Please message me.
+Contact: https://www.linkedin.com/in/heza/
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://haider.digital/.well-known/security.txt

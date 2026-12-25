@@ -99,10 +99,13 @@ export default function GlobalDigitalEffect() {
         // Mouse position tracking
         let mouseX = 0
         let mouseY = 0
+        let hasMouse = false
+        const activeSet = new Set()
 
         const handleMouseMove = (e) => {
             mouseX = e.clientX
             mouseY = e.clientY
+            hasMouse = true
         }
 
         // Throttled mouse move handler
@@ -121,30 +124,20 @@ export default function GlobalDigitalEffect() {
 
         // Main animation loop - processes grid updates and activations
         const processGridActivation = () => {
-            const blocks = blocksRef.current
             const gridMap = gridMapRef.current
             const currentTime = Date.now()
 
-            // Find closest block to mouse using squared distances (avoids Math.sqrt per frame)
-            let closestBlock = null
-            let closestDistSq = Infinity
-            const detectionRadiusSq = config.detectionRadius * config.detectionRadius
-
-            for (const block of blocks) {
-                const dx = mouseX - block.x
-                const dy = mouseY - block.y
-                const distSq = dx * dx + dy * dy
-
-                if (distSq < closestDistSq) {
-                    closestDistSq = distSq
-                    closestBlock = block
-                }
-            }
+            // The block under the pointer — direct grid lookup instead of
+            // scanning every block (several thousand) on every frame.
+            const closestBlock = hasMouse
+                ? gridMap[Math.floor(mouseY / config.blockSize)]?.[Math.floor(mouseX / config.blockSize)] ?? null
+                : null
 
             // Activate block if within radius
-            if (closestBlock && closestDistSq <= detectionRadiusSq) {
+            if (closestBlock) {
                 if (!closestBlock.isActive) {
                     closestBlock.isActive = true
+                    activeSet.add(closestBlock)
                     closestBlock.element.classList.add('active')
                     closestBlock.highlightEndTime = currentTime + config.blockLifetime
 
@@ -180,6 +173,7 @@ export default function GlobalDigitalEffect() {
 
                         if (!randomNeighbor.isActive) {
                             randomNeighbor.isActive = true
+                            activeSet.add(randomNeighbor)
                             randomNeighbor.element.classList.add('active')
                             randomNeighbor.highlightEndTime = currentTime + config.blockLifetime + i * 15
 
@@ -196,9 +190,10 @@ export default function GlobalDigitalEffect() {
                 }
             }
 
-            // Deactivate expired blocks
-            blocks.forEach((block) => {
+            // Deactivate expired blocks — only the handful that are lit
+            activeSet.forEach((block) => {
                 if (block.isActive && block.highlightEndTime > 0 && currentTime > block.highlightEndTime) {
+                    activeSet.delete(block)
                     block.element.classList.remove('active')
                     block.highlightEndTime = 0
                     block.isActive = false
@@ -233,6 +228,7 @@ export default function GlobalDigitalEffect() {
                         clearInterval(block.scrambleInterval)
                     }
                 })
+                activeSet.clear()
                 // Reinitialize grid
                 const { blocks: newBlocks, gridMap: newGridMap } = initGrid()
                 blocksRef.current = newBlocks

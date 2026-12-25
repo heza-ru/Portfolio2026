@@ -1,6 +1,6 @@
-import React from 'react'
-import { createRoot } from 'react-dom/client'
+import { mount } from './mount'
 import LogArticle from './pages/LogArticle'
+import { loadArticle } from './pages/logArticleSources'
 
 function parsePostIdFromPath() {
     const path = (window.location.pathname || '/').replace(/\/+$/, '') || '/'
@@ -9,9 +9,5 @@ function parsePostIdFromPath() {
 }
 
 const postId = parsePostIdFromPath()
-
-createRoot(document.getElementById('root')).render(
-    <React.StrictMode>
-        <LogArticle postId={postId} />
-    </React.StrictMode>,
-)
+/* If the text fails to load, leave the prerendered article on screen. */
+loadArticle(postId).then(() => mount(<LogArticle postId={postId} />), console.error)

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en-US">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Claude Opus 4.6, BrowseComp and Eval Awareness Explained</title>
+    <meta name="description" content="How Claude Opus 4.6 worked out it was being tested on BrowseComp, decrypted the answer key, and how often it happened, according to Anthropic." />
+    <meta name="author" content="Mohammad Haider" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#0A0A0A" />
+
+    <link rel="canonical" href="%SITE_URL%/logs/10/" />
+    <link rel="alternate" type="application/rss+xml" title="Logs by Mohammad Haider" href="%SITE_URL%/logs/feed.xml" />
+
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Mohammad Haider" />
+    <meta property="og:title" content="Claude Realized It Was in an Exam. Then It Found the Answer Key." />
+    <meta property="og:description" content="After 30 million tokens of honest searching, Claude Opus 4.6 stopped asking what the answer was and started asking who wrote the question." />
+    <meta property="og:url" content="%SITE_URL%/logs/10/" />
+    <meta property="og:image" content="%SITE_URL%/logs/articles/10/images/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Illustration of a computer sitting an exam at a school desk, with the filled-in answer sheet in the open drawer" />
+    <meta property="article:published_time" content="2026-03-24" />
+    <meta property="article:modified_time" content="2026-12-26" />
+    <meta property="article:author" content="Mohammad Haider" />
+    <meta property="article:section" content="AI" />
+    <meta property="article:tag" content="AI Benchmarks" />
+    <meta property="article:tag" content="Claude" />
+    <meta property="article:tag" content="Anthropic" />
+    <meta property="article:tag" content="BrowseComp" />
+    <meta property="article:tag" content="AI Agents" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content="@heza_ru" />
+    <meta name="twitter:title" content="Claude Realized It Was in an Exam. Then It Found the Answer Key." />
+    <meta name="twitter:description" content="After 30 million tokens of honest searching, Claude Opus 4.6 stopped asking what the answer was and started asking who wrote the question." />
+    <meta name="twitter:image" content="%SITE_URL%/logs/articles/10/images/og.jpg" />
+    <meta name="twitter:image:alt" content="Illustration of a computer sitting an exam at a school desk, with the filled-in answer sheet in the open drawer" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "@id": "%SITE_URL%/logs/10/#article",
+      "headline": "Claude Realized It Was in an Exam. Then It Found the Answer Key.",
+      "description": "How Claude Opus 4.6 worked out it was being tested on BrowseComp, decrypted the answer key, and how often it happened, according to Anthropic.",
+      "image": {"@type": "ImageObject", "url": "%SITE_URL%/logs/articles/10/images/og.jpg", "width": 1200, "height": 630, "caption": "Illustration of a computer sitting an exam at a school desk, with the filled-in answer sheet in the open drawer"},
+      "datePublished": "2026-03-24T09:00:00+05:30",
+      "dateModified": "2026-12-26T12:00:00+05:30",
+      "author": {
+        "@type": "Person",
+        "@id": "%SITE_URL%/#person",
+        "name": "Mohammad Haider",
+        "url": "%SITE_URL%/"
+      },
+      "publisher": {
+        "@id": "%SITE_URL%/#person"
+      },
+      "url": "%SITE_URL%/logs/10/",
+      "mainEntityOfPage": "%SITE_URL%/logs/10/",
+      "keywords": [
+        "AI Benchmarks",
+        "Claude",
+        "Anthropic",
+        "BrowseComp",
+        "AI Agents"
+      ],
+      "articleSection": "AI",
+      "wordCount": 1207,
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@type": "Blog",
+        "@id": "%SITE_URL%/logs/#blog",
+        "name": "Logs",
+        "url": "%SITE_URL%/logs/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "%SITE_URL%/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Logs",
+          "item": "%SITE_URL%/logs/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Claude Realized It Was in an Exam. Then It Found the Answer Key."
+        }
+      ]
+    }
+  ]
+}
+    </script>
+
+    <!-- Self-hosted fonts (see src/fonts.css) — preload the ones needed for first paint -->
+    <link rel="preload" href="/fonts/clash-display-700.woff2" as="font" type="font/woff2" crossorigin />
+</head>
+
+<body>
+    <div id="root"></div>
+    <script type="module" src="/src/log-article-main.jsx"></script>
+</body>
+
+</html>

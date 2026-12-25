@@ -1,59 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-
-/* ─────────────────────────────────────────────────────────────────────────
-   PROJECT DATA
-   Fields:
-     image / gif  — URL (external or public/works/<name>.jpg)
-     comingSoon   — shows an overlay instead of linking out
-   ──────────────────────────────────────────────────────────────────────── */
-const WORKS = [
-    {
-        id: 1,
-        title: 'Tuneminal',
-        category: 'CLI · Go',
-        year: '2025',
-        description: 'A lightweight open-source karaoke machine for your terminal — play songs, follow scrolling lyrics, and sing from the command line. Built with real-time audio visualisation and karaoke scoring.',
-        image: 'https://opengraph.githubassets.com/tuneminal/heza-ru/Tuneminal',
-        gif:   'https://opengraph.githubassets.com/tuneminal-hover/heza-ru/Tuneminal',
-        link:  'https://github.com/heza-ru/Tuneminal',
-        comingSoon: false,
-    },
-    {
-        id: 2,
-        title: 'Netstalgia',
-        category: 'Web · Next.js',
-        year: '2025',
-        description: 'A lovingly cursed 90s-style web app that loads like dial-up. Complete with pixel-art loading bars, pop-up ads, a guestbook, Windows 95 desktop, and the iconic dancing baby GIF.',
-        image: 'https://raw.githubusercontent.com/heza-ru/Netstalgia/main/public/assets/screenshots/nsdesktopscreen.png',
-        gif:   'https://raw.githubusercontent.com/heza-ru/Netstalgia/main/public/assets/screenshots/nswebpageabout.png',
-        link:  'https://netstalgia.netlify.app',
-        comingSoon: false,
-    },
-    {
-        id: 3,
-        title: 'CallScribe',
-        category: 'Extension · React',
-        year: '2025',
-        description: 'A Chromium browser extension that extracts Mindtickle call transcripts and converts them into structured JIRA tickets and Productboard insights via Claude AI — with one click.',
-        image: 'https://opengraph.githubassets.com/callscribe/heza-ru/CallScribe',
-        gif:   'https://opengraph.githubassets.com/callscribe-hover/heza-ru/CallScribe',
-        link:  'https://github.com/heza-ru/CallScribe',
-        comingSoon: false,
-    },
-    {
-        id: 4,
-        title: 'Project Localhost',
-        category: 'Infrastructure · RPi',
-        year: '2026',
-        description: 'A Raspberry Pi 5 local infrastructure stack running DNS resolution, home automation, and a fully self-hosted LLM — entirely on your own hardware, zero cloud dependency.',
-        image: 'https://opengraph.githubassets.com/localhost/heza-ru/Project-Localhost',
-        gif:   'https://opengraph.githubassets.com/localhost/heza-ru/Project-Localhost',
-        link:  'https://github.com/heza-ru/Project-Localhost',
-        comingSoon: true,
-    },
-]
+import { WORKS } from '../data/site'
 
 /* ── 3-D tilt helpers ───────────────────────────────────────────────────── */
 const lerp = (a, b, t) => a + (b - a) * t
@@ -175,7 +123,7 @@ function PolaroidCard({ work, column }) {
                 </div>
 
                 <div className="works-polaroid-caption">
-                    <span className="works-polaroid-title">{work.title}</span>
+                    <h3 className="works-polaroid-title">{work.title}</h3>
                     <span className="works-polaroid-cat">{work.category} · {work.year}</span>
                 </div>
 
@@ -278,10 +226,10 @@ export default function Works() {
     return (
         <div ref={containerRef} id="works" className="works-section" style={{ backgroundColor: '#0A0A0A' }}>
 
-            <div className="works-header">
-                <span>Selected</span>
+            <h2 className="works-header">
+                <span>Selected</span>{' '}
                 <span>Works</span>
-            </div>
+            </h2>
 
             <div className="works-grid-wrap">
                 <div className="works-grid">

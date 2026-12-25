@@ -181,10 +181,10 @@ export default function Grid() {
                             Initialize a conversation.
                         </div>
                         <a
-                            href="mailto:hello@example.com"
+                            href="mailto:mohammadhaider325@gmail.com"
                             className="link-lift font-mono text-sm uppercase tracking-widest border-b border-white/30 pb-1 w-fit group-hover:border-accent group-hover:text-accent transition-colors block"
                         >
-                            transmission@haider.com
+                            mohammadhaider325@gmail.com
                         </a>
                     </motion.div>
 

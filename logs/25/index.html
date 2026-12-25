@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en-US">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Riemann Hypothesis Proof by Claude: Can We Trust It?</title>
+    <meta name="description" content="How a 17-million-line Lean proof of the Riemann hypothesis was checked without being read, and what a proof assistant does and doesn’t guarantee." />
+    <meta name="author" content="Mohammad Haider" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#0A0A0A" />
+
+    <link rel="canonical" href="%SITE_URL%/logs/25/" />
+    <link rel="alternate" type="application/rss+xml" title="Logs by Mohammad Haider" href="%SITE_URL%/logs/feed.xml" />
+
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Mohammad Haider" />
+    <meta property="og:title" content="Nobody Has Read the Riemann Proof. Experts Say It’s Correct Anyway." />
+    <meta property="og:description" content="An Anthropic mathematician posted 17 million lines of code and said they settle the most famous problem in maths. By his own account, he hadn’t mastered all the maths in it. Here’s how you check something nobody understands." />
+    <meta property="og:url" content="%SITE_URL%/logs/25/" />
+    <meta property="og:image" content="%SITE_URL%/logs/articles/25/images/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Illustration of three people inspecting the top page of an enormous stack of paper, with an approval stamp in front" />
+    <meta property="article:published_time" content="2026-12-01" />
+    <meta property="article:modified_time" content="2026-12-26" />
+    <meta property="article:author" content="Mohammad Haider" />
+    <meta property="article:section" content="AI" />
+    <meta property="article:tag" content="AI" />
+    <meta property="article:tag" content="Mathematics" />
+    <meta property="article:tag" content="Lean" />
+    <meta property="article:tag" content="Riemann hypothesis" />
+    <meta property="article:tag" content="Anthropic" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content="@heza_ru" />
+    <meta name="twitter:title" content="Nobody Has Read the Riemann Proof. Experts Say It’s Correct Anyway." />
+    <meta name="twitter:description" content="An Anthropic mathematician posted 17 million lines of code and said they settle the most famous problem in maths. By his own account, he hadn’t mastered all the maths in it. Here’s how you check something nobody understands." />
+    <meta name="twitter:image" content="%SITE_URL%/logs/articles/25/images/og.jpg" />
+    <meta name="twitter:image:alt" content="Illustration of three people inspecting the top page of an enormous stack of paper, with an approval stamp in front" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "@id": "%SITE_URL%/logs/25/#article",
+      "headline": "Nobody Has Read the Riemann Proof. Experts Say It’s Correct Anyway.",
+      "description": "How a 17-million-line Lean proof of the Riemann hypothesis was checked without being read, and what a proof assistant does and doesn’t guarantee.",
+      "image": {"@type": "ImageObject", "url": "%SITE_URL%/logs/articles/25/images/og.jpg", "width": 1200, "height": 630, "caption": "Illustration of three people inspecting the top page of an enormous stack of paper, with an approval stamp in front"},
+      "datePublished": "2026-12-01T09:00:00+05:30",
+      "dateModified": "2026-12-26T12:00:00+05:30",
+      "author": {
+        "@type": "Person",
+        "@id": "%SITE_URL%/#person",
+        "name": "Mohammad Haider",
+        "url": "%SITE_URL%/"
+      },
+      "publisher": {
+        "@id": "%SITE_URL%/#person"
+      },
+      "url": "%SITE_URL%/logs/25/",
+      "mainEntityOfPage": "%SITE_URL%/logs/25/",
+      "keywords": [
+        "AI",
+        "Mathematics",
+        "Lean",
+        "Riemann hypothesis",
+        "Anthropic"
+      ],
+      "articleSection": "AI",
+      "wordCount": 1448,
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@type": "Blog",
+        "@id": "%SITE_URL%/logs/#blog",
+        "name": "Logs",
+        "url": "%SITE_URL%/logs/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "%SITE_URL%/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Logs",
+          "item": "%SITE_URL%/logs/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Nobody Has Read the Riemann Proof. Experts Say It’s Correct Anyway."
+        }
+      ]
+    }
+  ]
+}
+    </script>
+
+    <!-- Self-hosted fonts (see src/fonts.css) — preload the ones needed for first paint -->
+    <link rel="preload" href="/fonts/clash-display-700.woff2" as="font" type="font/woff2" crossorigin />
+</head>
+
+<body>
+    <div id="root"></div>
+    <script type="module" src="/src/log-article-main.jsx"></script>
+</body>
+
+</html>

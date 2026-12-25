@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import './subpage.css'
 
 const PROJECTS = [
@@ -9,7 +8,7 @@ const PROJECTS = [
         category: 'CLI',
         tech: 'Go',
         year: '2025',
-        description: 'A lightweight open-source karaoke machine for your terminal. Play songs, follow real-time scrolling lyrics, and sing from the command line — with live audio visualisation and karaoke scoring. No GUI required.',
+        description: 'A lightweight open-source karaoke machine for your terminal. Play songs, follow time-synced lyrics, and sing from the command line, with an animated visualizer and a very forgiving score. No GUI required.',
         tags: ['Go', 'Audio', 'CLI', 'Open Source'],
         link: 'https://github.com/heza-ru/Tuneminal',
         comingSoon: false,
@@ -29,18 +28,6 @@ const PROJECTS = [
     {
         id: 3,
         index: '03',
-        title: 'CallScribe',
-        category: 'Browser Extension',
-        tech: 'React',
-        year: '2025',
-        description: 'A Chromium extension that extracts Mindtickle call transcripts and converts them into structured JIRA tickets and Productboard insights via Claude AI — with a single click from your sales workflow.',
-        tags: ['React', 'Claude AI', 'Browser Extension', 'Sales Ops'],
-        link: 'https://github.com/heza-ru/CallScribe',
-        comingSoon: false,
-    },
-    {
-        id: 4,
-        index: '04',
         title: 'Project Localhost',
         category: 'Infrastructure',
         tech: 'Raspberry Pi 5',
@@ -87,17 +74,13 @@ function ProjectCard({ project }) {
 }
 
 export default function Labs() {
-    useEffect(() => {
-        document.title = 'Labs — Mohammad Haider'
-    }, [])
-
     return (
         <>
             <nav className="sp-nav">
                 <a href="/" className="sp-nav-back">← haider.digital</a>
                 <div className="sp-nav-right">
-                    <a href="/labs" className="sp-nav-link sp-nav-link--on">Labs</a>
-                    <a href="/logs" className="sp-nav-link">Logs</a>
+                    <a href="/labs/" className="sp-nav-link sp-nav-link--on">Labs</a>
+                    <a href="/logs/" className="sp-nav-link">Logs</a>
                 </div>
             </nav>
 
@@ -121,7 +104,7 @@ export default function Labs() {
                     <span>© 2026 Mohammad Haider</span>
                     <div className="sp-footer-links">
                         <a href="/">Portfolio</a>
-                        <a href="/logs">Logs</a>
+                        <a href="/logs/">Logs</a>
                         <a href="https://github.com/heza-ru" target="_blank" rel="noopener noreferrer">GitHub</a>
                         <a href="https://www.linkedin.com/in/heza/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
                     </div>

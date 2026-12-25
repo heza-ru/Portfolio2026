@@ -1,3 +1,5 @@
+@import './fonts.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -336,6 +338,21 @@
   .pl-im-text   { font-size: clamp(3.6rem, 22vw, 12rem); }
 
   /* Horizontal cut line — sweeps across then sits at the split seam */
+  /* Load counter — rides just above the cut line while assets load */
+  .pl-counter {
+    position: fixed;
+    right: 3vw;
+    bottom: calc(50% + 0.6rem);
+    z-index: 10000;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    line-height: 1;
+    color: #0A0A0A;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+
   .pl-cut-line {
     position: fixed;
     top: 50%;
@@ -661,6 +678,53 @@
     border-color: #F0EDE8;
   }
 
+  /* ── Latest logs (home) ── */
+  .home-logs {
+    background: #0A0A0A;
+    padding: 0 4vw 10rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .home-logs-title {
+    font-family: 'Clash Display', sans-serif;
+    font-size: clamp(2.5rem, 6vw, 6rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+    text-transform: uppercase;
+  }
+
+  .home-logs-lede {
+    max-width: 36rem;
+    margin: 1.5rem 0 3rem;
+    line-height: 1.6;
+    color: rgba(240, 237, 232, 0.7);
+  }
+
+  .home-logs-link {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem 2rem;
+    padding: 1.5rem 0;
+    border-top: 1px solid rgba(240, 237, 232, 0.2);
+    font-size: clamp(1.05rem, 1.6vw, 1.5rem);
+    line-height: 1.35;
+    transition: opacity 0.25s ease;
+  }
+
+  .home-logs-link:hover {
+    opacity: 0.6;
+  }
+
+  .home-logs-link time {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    color: rgba(240, 237, 232, 0.6);
+  }
+
   /* ── Global mobile overrides ─────────────────────────────────────────── */
   @media (max-width: 767px) {
 
@@ -949,6 +1013,12 @@
   /* Draggable blocks — negative fill via difference blend */
   .ft-block {
     position: absolute;
+    top: 0;
+    left: 0;
+    /* positioned by transform from Footer.jsx; a finger on a block drags it
+       instead of scrolling the page */
+    will-change: transform;
+    touch-action: none;
     background: #F0EDE8;
     mix-blend-mode: difference;
     cursor: grab;

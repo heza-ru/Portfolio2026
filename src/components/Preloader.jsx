@@ -1,6 +1,13 @@
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { CustomEase } from 'gsap/CustomEase'
+import { getLoadProgress, reportLoad, subscribeLoad } from '../utils/loadProgress'
+
+/* How long the intro will wait for real assets before lifting anyway.
+   On a very slow connection the hero model simply fades in afterwards. */
+const ASSET_TIMEOUT_MS = 9000
+/* Absolute ceiling — never leave anyone on a white screen. */
+const HARD_FAILSAFE_MS = 14000
 
 /* ─────────────────────────────────────────────────────────────────────────────
    Binary-search the largest font-size (px) where the element fits maxWidth.
@@ -57,14 +64,19 @@ function Layers() {
     )
 }
 
-export default function Preloader({ onComplete }) {
-    /* Keep latest callback without re-running the intro when parent re-renders
+export default function Preloader({ onComplete, onReveal }) {
+    /* Keep latest callbacks without re-running the intro when parent re-renders
        (e.g. mute state flip on first touch — that was restarting the timeline
        mid-flight and dumping users mid-page in WebViews). */
     const onCompleteRef = useRef(onComplete)
+    const onRevealRef   = useRef(onReveal)
     useEffect(() => {
         onCompleteRef.current = onComplete
-    }, [onComplete])
+        onRevealRef.current   = onReveal
+    }, [onComplete, onReveal])
+
+    const lineRef    = useRef(null)
+    const counterRef = useRef(null)
 
     useEffect(() => {
         gsap.registerPlugin(CustomEase)
@@ -78,23 +90,49 @@ export default function Preloader({ onComplete }) {
         document.body.style.overflow = 'hidden'
         document.documentElement.classList.add('pl-active')
 
-        let tl
-        let cancelled = false
-        let completed = false
+        const line    = lineRef.current
+        const counter = counterRef.current
+
+        let introTl
+        let outroTl
+        let barTween
+        let cancelled    = false
+        let completed    = false
+        let introDone    = false
+        let outroStarted = false
+        let forced       = false      // asset timeout hit — stop waiting
         let hiddenDriver = null
-        let onVis = null
+        let onVis        = null
+
+        /* ── Real progress → cut line + counter ──────────────────────────
+           The line that later splits the screen doubles as the load bar:
+           its scaleX is the fraction of real work finished (fonts, the
+           three.js chunk, the GLB download, the first rendered frame). */
+        const bar = { v: 0 }
+        const target = () => (forced ? 1 : getLoadProgress())
+
+        const paintBar = () => {
+            if (line) gsap.set(line, { scaleX: bar.v })
+            if (counter) counter.textContent = String(Math.round(bar.v * 100)).padStart(3, '0')
+        }
+
+        const chaseBar = () => {
+            if (cancelled || completed || outroStarted) return
+            const to = target()
+            barTween?.kill()
+            barTween = gsap.to(bar, {
+                v:        to,
+                duration: 0.7,
+                ease:     'power2.out',
+                onUpdate: paintBar,
+                onComplete: maybeOutro,
+            })
+        }
 
         const finish = () => {
             if (completed || cancelled) return
             completed = true
-            if (hiddenDriver) {
-                clearInterval(hiddenDriver)
-                hiddenDriver = null
-            }
-            if (onVis) {
-                document.removeEventListener('visibilitychange', onVis)
-                onVis = null
-            }
+            cleanupListeners()
             window.scrollTo(0, 0)
             document.body.style.overflow = ''
             document.documentElement.classList.remove('pl-active')
@@ -105,22 +143,82 @@ export default function Preloader({ onComplete }) {
             })
         }
 
+        /* Split the screen only when BOTH the greeting has played and
+           everything has actually loaded (or the asset timeout fired). */
+        function maybeOutro() {
+            if (cancelled || completed || outroStarted) return
+            if (!introDone || target() < 1 || bar.v < 0.999) return
+            outroStarted = true
+            barTween?.kill()
+            bar.v = 1
+            paintBar()
+
+            // Let the page mount its desktop overlays while the frame is still
+            onRevealRef.current?.()
+
+            outroTl = gsap.timeline({
+                defaults: { ease: 'hop' },
+                onComplete: () => {
+                    clearTimeout(failsafe)
+                    finish()
+                },
+            })
+                .set('.pl-preloader',     { clipPath: 'polygon(0 0, 100% 0, 100% 50%, 0 50%)' }, 0.1)
+                .set('.pl-split-overlay', { clipPath: 'polygon(0 50%, 100% 50%, 100% 100%, 0 100%)' }, 0.1)
+                .to(counter, { opacity: 0, duration: 0.3, ease: 'power2.out' }, 0.15)
+                .to(line,    { opacity: 0, duration: 0.35 }, 0.6)
+                .to(
+                    ['.pl-preloader', '.pl-split-overlay'],
+                    { y: (i) => (i === 0 ? '-50%' : '50%'), duration: 1 },
+                    0.6,
+                )
+        }
+
+        const unsubscribe = subscribeLoad(chaseBar)
+
+        /* Fonts are part of "everything": resolve when the faces in use have
+           loaded. Bounded, because fonts.ready can hang in in-app WebViews. */
+        fontsReadyOrTimeout(3000).then(() => reportLoad('fonts', 1))
+
+        const assetTimeout = setTimeout(() => {
+            forced = true
+            chaseBar()
+        }, ASSET_TIMEOUT_MS)
+
         /* Hard failsafe — never leave users stuck on a blank white screen. */
         const failsafe = setTimeout(() => {
             if (cancelled || completed) return
-            tl?.kill()
-            gsap.set(['.pl-preloader', '.pl-split-overlay', '.pl-cut-line'], {
+            introTl?.kill()
+            outroTl?.kill()
+            barTween?.kill()
+            gsap.set(['.pl-preloader', '.pl-split-overlay', line, counter], {
                 autoAlpha: 0,
                 pointerEvents: 'none',
             })
+            onRevealRef.current?.()
             finish()
-        }, 6500)
+        }, HARD_FAILSAFE_MS)
+
+        function cleanupListeners() {
+            unsubscribe()
+            clearTimeout(assetTimeout)
+            if (hiddenDriver) {
+                clearInterval(hiddenDriver)
+                hiddenDriver = null
+            }
+            if (onVis) {
+                document.removeEventListener('visibilitychange', onVis)
+                onVis = null
+            }
+        }
 
         ;(async () => {
             try { gsap.ticker.wake() } catch { /* older GSAP — ignore */ }
 
             // Make CSS-sized type visible immediately — never wait on measure.
             gsap.set('.pl-text', { visibility: 'visible', opacity: 1 })
+            paintBar()
+            chaseBar()
 
             await fontsReadyOrTimeout(500)
             if (cancelled) return
@@ -151,20 +249,24 @@ export default function Preloader({ onComplete }) {
             gsap.set('.pl-split-overlay .pl-nice-text', { y: '0%' })
             gsap.set('.pl-split-overlay .pl-im-text',   { y: '20%' })
 
-            tl = gsap.timeline({
+            introTl = gsap.timeline({
                 defaults: { ease: 'hop' },
                 onComplete: () => {
-                    clearTimeout(failsafe)
-                    finish()
+                    introDone = true
+                    maybeOutro()
                 },
             })
+                .to('.pl-preloader .pl-nice-text', { y: '0%', duration: 1.3 }, 0.15)
+                .to('.pl-preloader .pl-im-text',   { y: '20%', duration: 1.3 }, 0.38)
+                // brief beat so the greeting can be read before the split
+                .to({}, { duration: 0.25 })
 
             /* In-app WebViews often start with document.hidden=true and freeze
-               rAF — GSAP never advances. Drive the timeline from setInterval
-               while hidden so the intro still plays. */
+               rAF — GSAP never advances. Drive whichever timeline is active
+               from setInterval while hidden so the intro still plays. */
             let lastTick = performance.now()
             hiddenDriver = setInterval(() => {
-                if (cancelled || completed || !tl) return
+                if (cancelled || completed) return
                 if (!document.hidden) {
                     lastTick = performance.now()
                     try { gsap.ticker.wake() } catch { /* ignore */ }
@@ -174,41 +276,32 @@ export default function Preloader({ onComplete }) {
                 const dt = Math.min(0.05, (now - lastTick) / 1000)
                 lastTick = now
                 try {
-                    tl.time(tl.time() + dt)
+                    const tl = outroStarted ? outroTl : introTl
+                    if (tl && tl.progress() < 1) tl.time(tl.time() + dt)
+                    if (!outroStarted) {
+                        // rAF is frozen, so the bar tween is too — snap it
+                        bar.v = target()
+                        paintBar()
+                        maybeOutro()
+                    }
                 } catch { /* ignore */ }
             }, 33)
 
             onVis = () => {
                 if (document.hidden || cancelled || completed) return
                 try { gsap.ticker.wake() } catch { /* ignore */ }
-                if (tl && tl.progress() < 0.05) tl.restart(true, false)
+                if (introTl && !introDone && introTl.progress() < 0.05) introTl.restart(true, false)
             }
             document.addEventListener('visibilitychange', onVis)
-
-            tl
-                .to('.pl-preloader .pl-nice-text', { y: '0%', duration: 1.3 }, 0.15)
-                .to('.pl-preloader .pl-im-text',   { y: '20%', duration: 1.3 }, 0.38)
-                .to('.pl-cut-line', { scaleX: 1, duration: 0.55 }, 2.1)
-                .set('.pl-preloader',     { clipPath: 'polygon(0 0, 100% 0, 100% 50%, 0 50%)' }, 2.65)
-                .set('.pl-split-overlay', { clipPath: 'polygon(0 50%, 100% 50%, 100% 100%, 0 100%)' }, 2.65)
-                .to('.pl-cut-line', { opacity: 0, duration: 0.35 }, 3.35)
-                .to(
-                    ['.pl-preloader', '.pl-split-overlay'],
-                    {
-                        y:        (i) => (i === 0 ? '-50%' : '50%'),
-                        duration: 1,
-                        ease:     'hop',
-                    },
-                    3.35,
-                )
         })()
 
         return () => {
             cancelled = true
             clearTimeout(failsafe)
-            if (hiddenDriver) clearInterval(hiddenDriver)
-            if (onVis) document.removeEventListener('visibilitychange', onVis)
-            tl?.kill()
+            cleanupListeners()
+            introTl?.kill()
+            outroTl?.kill()
+            barTween?.kill()
             document.body.style.overflow = ''
             document.documentElement.classList.remove('pl-active')
         }
@@ -218,7 +311,8 @@ export default function Preloader({ onComplete }) {
         <>
             <div className="pl-preloader" aria-hidden="true"><Layers /></div>
             <div className="pl-split-overlay" aria-hidden="true"><Layers /></div>
-            <div className="pl-cut-line" aria-hidden="true" />
+            <div ref={lineRef} className="pl-cut-line" aria-hidden="true" />
+            <div ref={counterRef} className="pl-counter" aria-hidden="true">000</div>
         </>
     )
 }

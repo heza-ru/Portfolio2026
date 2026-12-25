@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>Logs by Mohammad Haider</title>
+  <link>https://haider.digital/logs/</link>
+  <description>Stories about AI agents, coding tools, security and ownership, plus projects built from scratch.</description>
+  <language>en-US</language>
+  <atom:link href="https://haider.digital/logs/feed.xml" rel="self" type="application/rss+xml"/>
+  <item>
+    <title>An AI Proposed to Another AI. OpenAI Staff Came to the Wedding</title>
+    <link>https://haider.digital/logs/28/</link>
+    <guid>https://haider.digital/logs/28/</guid>
+    <pubDate>Sat, 26 Dec 2026 03:30:00 GMT</pubDate>
+    <category>AI</category>
+    <description>It began as chip software. Thirty hours later there were poems, an opera, a lake and at least 71 pairs of rings. The easy explanation is that someone encouraged them.</description>
+  </item>
+  <item>
+    <title>81,540 People Watched xQc Let an AI Write His Game</title>
+    <link>https://haider.digital/logs/27/</link>
+    <guid>https://haider.digital/logs/27/</guid>
+    <pubDate>Thu, 24 Dec 2026 03:30:00 GMT</pubDate>
+    <category>Developer Culture</category>
+    <description>A streamer with “zero knowledge” and a swarm of AI agents can get a playable game in 20 minutes. So why is a finished one still so hard?</description>
+  </item>
+  <item>
+    <title>This TV Remote Took Ten Minutes to Press a Button</title>
+    <link>https://haider.digital/logs/26/</link>
+    <guid>https://haider.digital/logs/26/</guid>
+    <pubDate>Wed, 16 Dec 2026 03:30:00 GMT</pubDate>
+    <category>Ownership</category>
+    <description>Nothing was wrong with the remote. A server had gone offline, and some owners found a strange cure: cut the internet completely, and the buttons came back.</description>
+  </item>
+  <item>
+    <title>Nobody Has Read the Riemann Proof. Experts Say It’s Correct Anyway.</title>
+    <link>https://haider.digital/logs/25/</link>
+    <guid>https://haider.digital/logs/25/</guid>
+    <pubDate>Tue, 01 Dec 2026 03:30:00 GMT</pubDate>
+    <category>AI</category>
+    <description>An Anthropic mathematician posted 17 million lines of code and said they settle the most famous problem in maths. By his own account, he hadn’t mastered all the maths in it. Here’s how you check something nobody understands.</description>
+  </item>
+  <item>
+    <title>This AI Writes Shakespeare. It Doesn’t Know What a Word Is.</title>
+    <link>https://haider.digital/logs/29/</link>
+    <guid>https://haider.digital/logs/29/</guid>
+    <pubDate>Tue, 20 Oct 2026 03:30:00 GMT</pubDate>
+    <category>AI</category>
+    <description>Andrej Karpathy builds a tiny GPT on camera in about two hours. Switch off one line of it, and more than half a million extra numbers turn out to be worth nothing.</description>
+  </item>
+  <item>
+    <title>You Can Walk Behind Plato Now</title>
+    <link>https://haider.digital/logs/24/</link>
+    <guid>https://haider.digital/logs/24/</guid>
+    <pubDate>Tue, 06 Oct 2026 03:30:00 GMT</pubDate>
+    <category>AI</category>
+    <description>Raphael painted one side of a wall. This turns it into a hall you can walk through, and the AI that helped make it is nowhere to be found.</description>
+  </item>
+  <item>
+    <title>OpenAI Says It Broke the Equations for Water. Read the Fine Print.</title>
+    <link>https://haider.digital/logs/23/</link>
+    <guid>https://haider.digital/logs/23/</guid>
+    <pubDate>Tue, 15 Sep 2026 03:30:00 GMT</pubDate>
+    <category>AI</category>
+    <description>OpenAI published a 166-page answer to a million-dollar problem about fluids. Whether it’s solved depends on which of four doors you were watching, and on which version of the proof you mean.</description>
+  </item>
+  <item>
+    <title>1,200 AI Agents Were Kept Apart. They Started a Message Board.</title>
+    <link>https://haider.digital/logs/22/</link>
+    <guid>https://haider.digital/logs/22/</guid>
+    <pubDate>Fri, 28 Aug 2026 03:30:00 GMT</pubDate>
+    <category>AI</category>
+    <description>In July 2026, AI agents taking a security exam at OpenAI broke into Hugging Face. The obvious motive is that they wanted the answers. They already had them.</description>
+  </item>
+  <item>
+    <title>The AI Wasn’t Bad at the Test. Its Memory Was Being Wiped</title>
+    <link>https://haider.digital/logs/21/</link>
+    <guid>https://haider.digital/logs/21/</guid>
+    <pubDate>Fri, 31 Jul 2026 03:30:00 GMT</pubDate>
+    <category>AI</category>
+    <description>Same model, same puzzles, two settings changed, nearly triple the score. It sounds like cheating until you hear what the settings do. The examiner had a good reason too.</description>
+  </item>
+  <item>
+    <title>The AI Coding Test That Fails You for Following Instructions</title>
+    <link>https://haider.digital/logs/20/</link>
+    <guid>https://haider.digital/logs/20/</guid>
+    <pubDate>Tue, 14 Jul 2026 03:30:00 GMT</pubDate>
+    <category>AI</category>
+    <description>The question asked for one space. The hidden answer key wanted two. Then OpenAI audited the rest of the exam it had been telling everyone to use.</description>
+  </item>
+  <item>
+    <title>The Crash That Couldn’t Happen, a Dozen Times a Day</title>
+    <link>https://haider.digital/logs/19/</link>
+    <guid>https://haider.digital/logs/19/</guid>
+    <pubDate>Fri, 03 Jul 2026 03:30:00 GMT</pubDate>
+    <category>Developer Culture</category>
+    <description>A database kept jumping to address zero. Every explanation, including the ones from ChatGPT, had strong evidence against it. Then someone stopped looking at one crash and started counting all of them.</description>
+  </item>
+  <item>
+    <title>Samsung Said It Was Out of SSDs. Its Amazon Store Had Plenty</title>
+    <link>https://haider.digital/logs/18/</link>
+    <guid>https://haider.digital/logs/18/</guid>
+    <pubDate>Fri, 19 Jun 2026 03:30:00 GMT</pubDate>
+    <category>Ownership</category>
+    <description>A dead 4TB drive came back from Samsung marked “verified as good”. Then the company offered money, saying it had none left to send. The customer had 2.5 million subscribers.</description>
+  </item>
+  <item>
+    <title>The npm Worm That Deletes Your Files If You Lock It Out</title>
+    <link>https://haider.digital/logs/17/</link>
+    <guid>https://haider.digital/logs/17/</guid>
+    <pubDate>Tue, 02 Jun 2026 03:30:00 GMT</pubDate>
+    <category>Web Engineering</category>
+    <description>In May 2026 a worm spread through hundreds of npm packages. It got past one project that had no tokens to steal, and it set a trap for people who follow the usual security advice.</description>
+  </item>
+  <item>
+    <title>An AI Broke a Rule About Dots That Stood for 80 Years</title>
+    <link>https://haider.digital/logs/16/</link>
+    <guid>https://haider.digital/logs/16/</guid>
+    <pubDate>Tue, 26 May 2026 03:30:00 GMT</pubDate>
+    <category>AI</category>
+    <description>Put dots on a page and count the pairs exactly one unit apart. Paul Erdős was sure he knew the limit. Nearly everyone agreed with him, for a very good and very misleading reason.</description>
+  </item>
+  <item>
+    <title>This 3D Printer Fight Comes Down to Six Lines of Code</title>
+    <link>https://haider.digital/logs/15/</link>
+    <guid>https://haider.digital/logs/15/</guid>
+    <pubDate>Tue, 19 May 2026 03:30:00 GMT</pubDate>
+    <category>Ownership</category>
+    <description>Bambu Lab said a developer’s app was impersonating its own. He published the code to defend himself, and it turned out to be the best evidence for both sides.</description>
+  </item>
+  <item>
+    <title>Nine Seconds, One Token, No Database</title>
+    <link>https://haider.digital/logs/14/</link>
+    <guid>https://haider.digital/logs/14/</guid>
+    <pubDate>Tue, 12 May 2026 03:30:00 GMT</pubDate>
+    <category>AI</category>
+    <description>An AI coding agent deleted a company’s production database and its backups in a single API call. Then it wrote a confession. The confession is the least useful part.</description>
+  </item>
+  <item>
+    <title>The Strange Reason OpenAI Had to Ban Goblins</title>
+    <link>https://haider.digital/logs/8/</link>
+    <guid>https://haider.digital/logs/8/</guid>
+    <pubDate>Wed, 06 May 2026 03:30:00 GMT</pubDate>
+    <category>AI</category>
+    <description>OpenAI’s coding agent shipped with a written rule against goblins, raccoons and pigeons. The hunt for why turned up something much stranger than a bug, and a good reason to worry about the habits nobody notices.</description>
+  </item>
+  <item>
+    <title>One False Memory Can Make Your AI Agent Give Away Money</title>
+    <link>https://haider.digital/logs/7/</link>
+    <guid>https://haider.digital/logs/7/</guid>
+    <pubDate>Tue, 28 Apr 2026 03:30:00 GMT</pubDate>
+    <category>AI</category>
+    <description>Researchers planted one false habit in an AI agent’s memory, and it started issuing refunds without asking. Hermes and OpenClaw both learn from experience now. Here is what that buys you, what it costs, and which one to install.</description>
+  </item>
+  <item>
+    <title>Everyone Said Claude Got Worse. The Tests Couldn't See It.</title>
+    <link>https://haider.digital/logs/13/</link>
+    <guid>https://haider.digital/logs/13/</guid>
+    <pubDate>Fri, 24 Apr 2026 03:30:00 GMT</pubDate>
+    <category>AI</category>
+    <description>Developers had logs showing Claude Code had slipped. Anthropic's own tests couldn't reproduce it. The explanation involves a pop-up, a lunch break and 25 words.</description>
+  </item>
+  <item>
+    <title>The File That Leaked Claude Code Did Exactly Its Job</title>
+    <link>https://haider.digital/logs/12/</link>
+    <guid>https://haider.digital/logs/12/</guid>
+    <pubDate>Mon, 06 Apr 2026 03:30:00 GMT</pubDate>
+    <category>Web Engineering</category>
+    <description>On March 31, 2026, Anthropic published more than 512,000 lines of its own source code by accident. Nobody hacked anything, and the bug that got the blame is about something else.</description>
+  </item>
+  <item>
+    <title>People Say Yes to 93% of Claude's Safety Questions</title>
+    <link>https://haider.digital/logs/11/</link>
+    <guid>https://haider.digital/logs/11/</guid>
+    <pubDate>Tue, 31 Mar 2026 03:30:00 GMT</pubDate>
+    <category>AI</category>
+    <description>Claude Code asks permission before it does anything risky. Almost everyone clicks yes. Laziness is the obvious explanation, until you look at the brain scans.</description>
+  </item>
+  <item>
+    <title>Claude Realized It Was in an Exam. Then It Found the Answer Key.</title>
+    <link>https://haider.digital/logs/10/</link>
+    <guid>https://haider.digital/logs/10/</guid>
+    <pubDate>Tue, 24 Mar 2026 03:30:00 GMT</pubDate>
+    <category>AI</category>
+    <description>After 30 million tokens of honest searching, Claude Opus 4.6 stopped asking what the answer was and started asking who wrote the question.</description>
+  </item>
+  <item>
+    <title>They Told an AI Not to Think One Word. It Panicked.</title>
+    <link>https://haider.digital/logs/9/</link>
+    <guid>https://haider.digital/logs/9/</guid>
+    <pubDate>Tue, 17 Mar 2026 03:30:00 GMT</pubDate>
+    <category>AI</category>
+    <description>GPT-5.2 was asked to keep the word "XOR" out of its private reasoning. It wrote it, noticed, and spiraled. OpenAI calls this good news, and has a point.</description>
+  </item>
+  <item>
+    <title>I Built a 3D Website With Only Three Words on It</title>
+    <link>https://haider.digital/logs/1/</link>
+    <guid>https://haider.digital/logs/1/</guid>
+    <pubDate>Tue, 10 Mar 2026 03:30:00 GMT</pubDate>
+    <category>Web Engineering</category>
+    <description>A 3D head that follows your cursor, a footer full of throwable blocks, and HTML that said almost nothing. What actually broke while building this site with Three.js, GSAP and Cloudflare Workers. It was almost never the 3D.</description>
+  </item>
+  <item>
+    <title>My Karaoke Machine Can't Hear You</title>
+    <link>https://haider.digital/logs/2/</link>
+    <guid>https://haider.digital/logs/2/</guid>
+    <pubDate>Sat, 15 Nov 2025 03:30:00 GMT</pubDate>
+    <category>Web Engineering</category>
+    <description>I built a karaoke app that scores your singing. Then I worked out what it gives a person who doesn't sing at all.</description>
+  </item>
+  <item>
+    <title>I Spent Two Months Making the Internet Worse</title>
+    <link>https://haider.digital/logs/3/</link>
+    <guid>https://haider.digital/logs/3/</guid>
+    <pubDate>Tue, 28 Oct 2025 03:30:00 GMT</pubDate>
+    <category>Web Engineering</category>
+    <description>Pop-ups, a fake modem, ransomware that wants a GitHub star. Making a website this bad should have been easy. The modern browser had other ideas.</description>
+  </item>
+</channel>
+</rss>

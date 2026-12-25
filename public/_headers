@@ -1,5 +1,7 @@
 # Cloudflare Workers / Pages — response headers
 # Applied to every request unless a more specific rule overrides it.
+# CSP: the sha256 is the inline script in index.html; `npm test` prints the new hash if it changes.
+# Loading images from a new host? Add it to img-src.
 
 /*
   X-Content-Type-Options: nosniff
@@ -7,6 +9,8 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Cross-Origin-Opener-Policy: same-origin
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Du+OJKJSbdUgz5nrHeWWINvez6XKDDU/tyj/5c2uvwo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://images.unsplash.com https://opengraph.githubassets.com https://raw.githubusercontent.com; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 
 # Hashed JS/CSS bundles from Vite — safe to cache for one year
 /assets/*
@@ -83,14 +87,10 @@
   Content-Type: text/html; charset=UTF-8
   Cache-Control: public, max-age=0, must-revalidate
 
-/logs/1/
+/logs/:id/
   Content-Type: text/html; charset=UTF-8
   Cache-Control: public, max-age=0, must-revalidate
 
-/logs/7/
-  Content-Type: text/html; charset=UTF-8
-  Cache-Control: public, max-age=0, must-revalidate
-
-/logs/8/
-  Content-Type: text/html; charset=UTF-8
-  Cache-Control: public, max-age=0, must-revalidate
+/logs/feed.xml
+  Content-Type: application/rss+xml; charset=UTF-8
+  Cache-Control: public, max-age=3600

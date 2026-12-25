@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react'
 import { ReactLenis, useLenis } from '@studio-freight/react-lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -22,14 +22,13 @@ ScrollTrigger.config({
     limitCallbacks: true,
     ignoreMobileResize: true,
 })
-import GlobalGrain from './components/GlobalGrain'
 import CustomCursor from './components/CustomCursor'
-import GlobalDigitalEffect from './components/GlobalDigitalEffect'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import { useAudioAnalyser } from './hooks/useAudioAnalyser'
 import WhoIAm from './components/WhoIAm'
 import Works from './components/Works'
+import LatestLogs from './components/LatestLogs'
 import LazyFooter from './components/LazyFooter'
 import ScrollProgressBar from './components/ScrollProgressBar'
 import Preloader from './components/Preloader'
@@ -47,8 +46,18 @@ function LenisScrollTriggerSync() {
     return null
 }
 
+/* Grain + glyph grid: desktop-only chunk. Phones never download it; on
+   desktop the fetch starts now and the layers mount as the intro lifts
+   (they sit under the preloader until then, so nothing changes visually). */
+const desktopFxImport = IS_MOBILE ? null : import('./components/DesktopFx')
+const DesktopFx = desktopFxImport
+    ? lazy(() => desktopFxImport.catch(() => ({ default: () => null })))
+    : null
+
 function App() {
     const [loaded, setLoaded] = useState(false)
+    const [revealing, setRevealing] = useState(false)
+    const handleReveal = useCallback(() => setRevealing(true), [])
     const { dataRef: audioDataRef, isMuted, toggleMute } = useAudioAnalyser('/ambience.mp3')
 
     /* Stable — inline arrow recreated every mute-state render and used to
@@ -80,9 +89,10 @@ function App() {
     const page = (
         <div className="min-h-screen text-[#F0EDE8] bg-[#0A0A0A] font-body relative">
             {/* Heavy fixed overlays — skipped on mobile to save GPU/CPU */}
-            {!IS_MOBILE && <GlobalGrain />}
+            {DesktopFx && (revealing || loaded) && (
+                <Suspense fallback={null}><DesktopFx /></Suspense>
+            )}
             <CustomCursor />
-            {!IS_MOBILE && <GlobalDigitalEffect />}
 
             <ScrollProgressBar />
             <IdleOverlay isReady={loaded} />
@@ -92,6 +102,7 @@ function App() {
                 <Navbar isLoaded={loaded} isMuted={isMuted} toggleMute={toggleMute} />
                 <WhoIAm isReady={loaded} />
                 <Works />
+                <LatestLogs />
                 <LazyFooter />
             </main>
         </div>
@@ -107,7 +118,7 @@ function App() {
             </a>
 
             {/* Preloader sits outside Lenis so scroll is locked during the animation */}
-            {!loaded && <Preloader onComplete={handlePreloaderComplete} />}
+            {!loaded && <Preloader onComplete={handlePreloaderComplete} onReveal={handleReveal} />}
 
             {/*
              * Mobile: native scroll only. Wrapping in ReactLenis (even with

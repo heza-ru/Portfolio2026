@@ -1,11 +1,18 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, lazy, Suspense } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import WhoIAmTextCanvas from './WhoIAmTextCanvas'
+import { BIO } from '../data/site'
 
-const IS_MOBILE = typeof window !== 'undefined' && window.innerWidth < 768
+/* Must agree with WhoIAmTextCanvas (which only renders on hover-capable
+   devices): on a touch tablet ≥768px the desktop clip-reveal would hide the
+   dim paragraph while the bright layer stays empty. */
+const IS_MOBILE = typeof window !== 'undefined' && (
+    window.innerWidth < 768 ||
+    window.matchMedia('(hover: none)').matches
+)
 
-const BIO = 'A multidisciplinary engineer, designer and consultant — passionate about merging design and engineering to craft smooth, interactive experiences. Building digital products with a focus on motion, performance, and lasting purpose.'
+/* Desktop-only: the pretext layout engine never downloads on phones. */
+const WhoIAmTextCanvas = IS_MOBILE ? null : lazy(() => import('./WhoIAmTextCanvas'))
 
 /* Binary-search the largest font size (px) where el renders ≤ targetWidth
    when set to white-space: nowrap (i.e. a single line).                   */
@@ -260,17 +267,21 @@ export default function WhoIAm({ isReady = true }) {
 
             {/* ── Section 2: Who I Am ──────────────────────────────────────── */}
             <section className="wia-about">
-                <div className="wia-eyebrow">
-                    <span>Who</span>
-                    <span>I</span>
+                <h2 className="wia-eyebrow">
+                    <span>Who</span>{' '}
+                    <span>I</span>{' '}
                     <span>Am</span>
-                </div>
+                </h2>
 
                 <div ref={wrapRef} className="wia-text-wrap">
                     <p className="wia-text wia-text-dim">{BIO}</p>
                     {/* pretext canvas — displaces text around cursor & tail */}
                     <div className="wia-text wia-text-bright">
-                        <WhoIAmTextCanvas wrapRef={wrapRef} />
+                        {WhoIAmTextCanvas && (
+                            <Suspense fallback={null}>
+                                <WhoIAmTextCanvas wrapRef={wrapRef} />
+                            </Suspense>
+                        )}
                     </div>
                 </div>
             </section>

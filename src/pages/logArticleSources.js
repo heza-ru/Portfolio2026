@@ -1,37 +1,23 @@
 /**
- * Bundles `logs/articles/{id}/article.md` at build time.
+ * Each `logs/articles/{id}/article.md` is its own chunk, so a page downloads only its own text.
+ * Await loadArticle(id) before rendering; getArticleMarkdown then reads it synchronously, which
+ * keeps the first client render identical to the prerendered HTML.
  * Images are not imported here — keep them in `logs/articles/{id}/images/` (see README there).
  */
 
 const modules = import.meta.glob('../../logs/articles/*/article.md', {
     query: '?raw',
     import: 'default',
-    eager: true,
 })
 
-const byId = Object.fromEntries(
-    Object.entries(modules).flatMap(([path, text]) => {
-        const normalized = path.replace(/\\/g, '/')
-        const m = normalized.match(/articles\/(\d+)\/article\.md$/)
-        return m ? [[Number(m[1]), text]] : []
-    }),
-)
+const byId = {}
+
+export async function loadArticle(postId) {
+    byId[postId] ??= await modules[`../../logs/articles/${postId}/article.md`]?.()
+}
 
 export function getArticleMarkdown(postId) {
     return byId[postId] ?? null
-}
-
-/** Text of the first `#` heading if it is the first non-empty line; otherwise null. */
-export function longformLeadingH1Text(markdown) {
-    if (markdown == null) return null
-    for (const line of String(markdown).split('\n')) {
-        const t = line.trim()
-        if (!t) continue
-        if (t.startsWith('##')) return null
-        const m = t.match(/^#\s+(.+)$/)
-        return m ? m[1].trim() : null
-    }
-    return null
 }
 
 /** Turn `./images/foo.png` into site-root URLs for the browser. */

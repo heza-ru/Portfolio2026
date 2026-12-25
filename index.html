@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <!-- Primary SEO -->
-    <title>Mohammad Haider</title>
+    <title>Mohammad Haider — Sales Engineer at Whatfix, Bengaluru</title>
     <meta name="description"
         content="Sales engineer and creative technologist based in Bengaluru. Building enterprise digital tools, interactive web experiences, and open-source software." />
     <meta name="keywords"
@@ -111,7 +111,8 @@
           },
           "sameAs": [
             "https://www.linkedin.com/in/heza/",
-            "https://github.com/heza-ru"
+            "https://github.com/heza-ru",
+            "https://x.com/heza_ru"
           ],
           "knowsAbout": [
             "Digital adoption",
@@ -132,7 +133,6 @@
           "@id": "%SITE_URL%/#works",
           "name": "Selected Works",
           "description": "Open-source projects and creative experiments by Mohammad Haider.",
-          "author": { "@id": "%SITE_URL%/#person" },
           "itemListElement": [
             {
               "@type": "ListItem",
@@ -141,7 +141,7 @@
                 "@type": "SoftwareSourceCode",
                 "@id": "https://github.com/heza-ru/Tuneminal",
                 "name": "Tuneminal",
-                "description": "A lightweight open-source karaoke machine for your terminal — play songs, follow scrolling lyrics, and sing from the command line, with real-time audio visualisation and karaoke scoring.",
+                "description": "A lightweight open-source karaoke machine for your terminal — play songs, follow scrolling lyrics, and sing from the command line, with time-synced lyrics and an animated visualizer.",
                 "url": "https://github.com/heza-ru/Tuneminal",
                 "programmingLanguage": "Go",
                 "dateCreated": "2025",
@@ -167,20 +167,6 @@
               "position": 3,
               "item": {
                 "@type": "SoftwareSourceCode",
-                "@id": "https://github.com/heza-ru/CallScribe",
-                "name": "CallScribe",
-                "description": "A Chromium browser extension that extracts Mindtickle call transcripts and converts them into structured JIRA tickets and Productboard insights via Claude AI — with one click.",
-                "url": "https://github.com/heza-ru/CallScribe",
-                "programmingLanguage": "JavaScript",
-                "dateCreated": "2025",
-                "author": { "@id": "%SITE_URL%/#person" }
-              }
-            },
-            {
-              "@type": "ListItem",
-              "position": 4,
-              "item": {
-                "@type": "SoftwareSourceCode",
                 "@id": "https://github.com/heza-ru/Project-Localhost",
                 "name": "Project Localhost",
                 "description": "A Raspberry Pi 5 local infrastructure stack running DNS resolution, home automation, and a fully self-hosted LLM — entirely on your own hardware, zero cloud dependency.",
@@ -196,36 +182,19 @@
     }
     </script>
 
-    <!-- DNS prefetch for external font origins -->
-    <link rel="dns-prefetch" href="https://fonts.googleapis.com">
-    <link rel="dns-prefetch" href="https://fonts.gstatic.com">
-    <link rel="dns-prefetch" href="https://api.fontshare.com">
-
-    <!-- Early connections to font origins -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
-
     <!-- Hero 3D — start download early (meshopt-compressed GLB) -->
     <link rel="preload" href="/HeroModel4.glb" as="fetch" crossorigin="anonymous" />
 
-    <!--
-      Load only the weights we actually use.
-      Instrument Serif, IBM Plex Mono, Cormorant Garamond (drama / Philosophy)
-    -->
-    <link
-        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=IBM+Plex+Mono:ital,wght@0,400;1,400&family=Instrument+Serif:ital@0;1&display=swap"
-        rel="stylesheet">
+    <!-- Self-hosted fonts (see src/fonts.css) — preload the ones needed for first paint -->
+    <link rel="preload" href="/fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/instrument-serif-400-italic.woff2" as="font" type="font/woff2" crossorigin />
 
-    <!-- Fontshare: Clash Display (headers) + Satoshi (body) -->
-    <link
-        href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&f[]=satoshi@400,500,700&display=swap"
-        rel="stylesheet">
+    <!-- Prerendered copy (scripts/prerender.mjs) is for no-JS readers; with JS the preloader and app take over -->
+    <script>document.documentElement.classList.add('js')</script>
+    <style>.js .prerender { display: none }</style>
 </head>
 
 <body>
-    <!-- Static H1 for crawlers that don't execute JS. Visually hidden; not display:none. -->
-    <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;">Mohammad Haider — Portfolio</h1>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
 </body>
