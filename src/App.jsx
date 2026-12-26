@@ -27,8 +27,12 @@ import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import { useAudioAnalyser } from './hooks/useAudioAnalyser'
 import WhoIAm from './components/WhoIAm'
+import Process from './components/Process'
 import Works from './components/Works'
+import Recognition from './components/Recognition'
+import DrawCircle from './components/DrawCircle'
 import LatestLogs from './components/LatestLogs'
+import Guide from './components/Guide'
 import LazyFooter from './components/LazyFooter'
 import ScrollProgressBar from './components/ScrollProgressBar'
 import Preloader from './components/Preloader'
@@ -96,14 +100,18 @@ function App() {
 
             <ScrollProgressBar />
             <IdleOverlay isReady={loaded} />
+            <Guide isReady={loaded} />
 
             <main id="main-content" className="relative z-10" style={{ backgroundColor: '#0A0A0A' }}>
                 <Hero isLoaded={loaded} audioDataRef={audioDataRef} />
                 <Navbar isLoaded={loaded} isMuted={isMuted} toggleMute={toggleMute} />
                 <WhoIAm isReady={loaded} />
+                <Process />
                 <Works />
+                <Recognition />
+                <DrawCircle />
                 <LatestLogs />
-                <LazyFooter />
+                <LazyFooter audioDataRef={audioDataRef} />
             </main>
         </div>
     )

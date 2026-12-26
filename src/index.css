@@ -502,180 +502,580 @@
     pointer-events: none;
   }
 
-  /* ── Works section ───────────────────────────────────────────────────── */
+  /* ── How I work ── */
+  .process {
+    position: relative;
+    z-index: 2;
+    height: 420vh;
+    background: #0A0A0A;
+  }
+
+  .process-stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+    gap: 3vw;
+    padding: 6.5rem 4vw 6rem;
+  }
+
+  .process-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .process-title {
+    font-family: 'Clash Display', sans-serif;
+    font-size: clamp(2.5rem, 5.4vw, 5.5rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    word-spacing: 0.1em;
+    line-height: 0.95;
+    text-transform: uppercase;
+  }
+
+  .process-steps li {
+    color: rgba(240, 237, 232, 0.45);
+    transition: color 0.3s ease;
+  }
+
+  .process-steps li.is-active { color: #F0EDE8; }
+
+  .process-steps h3 {
+    font-family: 'Instrument Serif', serif;
+    font-size: min(4.6vw, 8.5vh);
+    line-height: 1.1;
+  }
+
+  .process-more {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .process-more p {
+    overflow: hidden;
+    max-width: 26rem;
+    line-height: 1.55;
+  }
+
+  /* spacing lives inside the clipped box, so closed steps stay tight */
+  .process-more p::before,
+  .process-more p::after {
+    content: '';
+    display: block;
+    height: 0.5rem;
+  }
+
+  .process-more p::after { height: 1rem; }
+
+  .is-active .process-more { grid-template-rows: 1fr; }
+
+  .process-steps button {
+    text-align: left;
+    transition: color 0.3s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .process-steps button:hover { color: #F0EDE8; transform: translateX(0.6vw); }
+
+  .process-steps button:focus-visible { outline: 2px solid #F0EDE8; outline-offset: 4px; }
+
+  /* runs past its column so the glow never meets an edge */
+  .process-view {
+    position: relative;
+    min-height: 0;
+    margin: -3rem -4vw -6rem -3vw;     /* stops at the navbar, which inverts what is under it */
+  }
+
+  .process-view canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .process-text { position: relative; z-index: 1; }
+
+  @media (max-width: 767px) {
+    .process-stage {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) auto;
+      gap: 1rem;
+      padding: 5rem 5vw 5.5rem;
+    }
+
+    .process-view { grid-row: 1; margin: -1.5rem -5vw 0; }
+    .process-text { gap: 1.25rem; }
+    .process-title { font-size: 2.6rem; }
+    .process-steps h3 { font-size: 1.9rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .process { height: auto; }
+    .process-stage { position: static; height: auto; display: block; }
+    .process-view { display: none; }
+    .process-title { margin-bottom: 2rem; }
+    .process-steps li { color: #F0EDE8; margin-bottom: 1.5rem; }
+    .process-more { grid-template-rows: 1fr; }
+  }
+
+  /* ── Works: pinned stage (Works.jsx) ─────────────────────────────────── */
 
   .works-section {
     background: #0A0A0A;
-    padding: 10rem 4vw 14rem;
-    width: 100%;
+    padding: 8rem 4vw 10rem;
     position: relative;
     z-index: 1;
   }
 
-  .works-grid-wrap {
-    overflow: hidden;
-    padding: 4rem 0;
-  }
-
-  /* Header — mirrors wia-eyebrow layout + role-row scale */
   .works-header {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0 2vw;
+    font-family: 'Clash Display', sans-serif;
+    font-size: clamp(2.8rem, 11vw, 11rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+    text-transform: uppercase;
+    margin-bottom: 4rem;
+  }
+
+  .works-list {
+    display: grid;
+    gap: 6rem;
+  }
+
+  .works-index { display: none; }
+
+  .works-media {
+    display: block;
+    position: relative;
+    aspect-ratio: 16 / 11.6;
+    overflow: hidden;
+    transform: rotate(var(--tilt, 0deg));
+  }
+
+  /* Cream print on black: the page's negative */
+  .works-polaroid {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(0.55rem, 0.9vw, 0.9rem);
+    padding-bottom: 0;
+    background: #F0EDE8;
+    color: #0A0A0A;
+  }
+
+  .works-photo {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    background: #0A0A0A;
+  }
+
+  .works-caption {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: clamp(2.4rem, 4vw, 3.6rem);
+    font-family: 'Clash Display', sans-serif;
+    font-size: clamp(0.95rem, 1.4vw, 1.3rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+
+  /* Each picture is two stacked copies, one per half, so it can part */
+  .works-half {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  /* small overlap hides the seam while closed */
+  .works-half--top    { clip-path: inset(0 0 calc(50% - 2px) 0); }
+  .works-half--bottom { clip-path: inset(50% 0 0 0); }
+
+  .works-half img {
     width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .works-blank {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    background: #0A0A0A;
+    color: #F0EDE8;
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(2.5rem, 7vw, 7rem);
+    line-height: 1;
+  }
+
+  .works-text { margin-top: 1.75rem; }
+
+  .works-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(2.6rem, 11vw, 3.5rem);
+    line-height: 1;
+    margin-bottom: 0.75rem;
+  }
+
+  .works-desc {
+    max-width: 34rem;
+    line-height: 1.55;
+    color: rgba(240, 237, 232, 0.8);
+  }
+
+  .works-meta {
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+    color: rgba(240, 237, 232, 0.6);
+  }
+
+  .works-meta a { text-decoration: underline; text-underline-offset: 0.2em; }
+
+  .works-link {
+    display: inline-block;
+    margin-top: 1.25rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.35em;
+  }
+
+  .works-link:hover { text-decoration-thickness: 3px; }
+
+  .works-section a:focus-visible,
+  .works-section button:focus-visible,
+  .home-logs-link:focus-visible {
+    outline: 2px solid #F0EDE8;
+    outline-offset: 6px;
+  }
+
+  /* Pinned mode — set by Works.jsx on wide, hover-capable, motion-OK screens */
+  .works-stage--pinned {
+    height: 100vh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 4vw;
+    /* the site nav docks to the top edge once scrolled */
+    padding: 5.5rem 0 5.25rem;   /* bottom: room for the chapter bar */
+  }
+
+  .works-stage--pinned .works-index {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  .works-index button {
+    font-family: 'Instrument Serif', serif;
+    font-size: min(4.2vw, 8vh);
+    line-height: 1.12;
+    text-align: left;
+    white-space: nowrap;
+    color: rgba(240, 237, 232, 0.45);
+    transition: color 0.3s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .works-index button:hover { color: #F0EDE8; }
+
+  .works-index button[aria-current='true'] {
+    color: #F0EDE8;
+    transform: translateX(1.2vw);
+  }
+
+  .works-stage--pinned .works-list {
+    position: relative;
+    display: block;
+    min-height: 0;
+  }
+
+  .works-stage--pinned .works-item {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    pointer-events: none;
+  }
+
+  .works-stage--pinned .works-item.is-active { pointer-events: auto; }
+
+  .works-stage--pinned .works-media {
+    flex: 1;
+    min-height: 0;
+    aspect-ratio: auto;
+    background: transparent;
+  }
+
+  .works-stage--pinned .works-text {
+    height: 7.75rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 3rem;
+    align-content: start;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(1rem);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+  }
+
+  .works-stage--pinned .is-active .works-text {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.5s ease 0.12s, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.12s, visibility 0s;
+  }
+
+  /* the index already names the project; keep the heading for screen readers */
+  .works-stage--pinned .works-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .works-stage--pinned .works-link {
+    grid-column: 2;
+    grid-row: 1;
+    margin-top: 0;
+  }
+
+  .works-more { margin-top: 5rem; }
+
+  #recognition, #play, #logs { scroll-margin-top: 84px; }
+
+  /* ── Recognition ── */
+  .recog {
+    background: #0A0A0A;
+    padding: 0 0 10rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .recog-title {
+    padding: 0 4vw;
+    margin-bottom: 3rem;
     font-family: 'Clash Display', sans-serif;
     font-size: clamp(2.5rem, 11vw, 11rem);
     font-weight: 700;
     letter-spacing: -0.03em;
     line-height: 0.95;
     text-transform: uppercase;
-    color: #F0EDE8;
-    margin-bottom: 8rem;
-    flex-wrap: wrap;
-    gap: 0 2vw;
   }
 
-  /* Two-column grid */
-  .works-grid {
+  .recog-row {
+    position: relative;
     display: grid;
-    grid-template-columns: repeat(2, 42%);
-    justify-content: center;
-    gap: 5rem 6%;
-    align-items: start;
+    gap: 0.5rem 4vw;
+    padding: 2.25rem 4vw;
+    border-top: 1px solid rgba(240, 237, 232, 0.2);
   }
 
-  /* Outer wrapper — receives GSAP parallax y-transform only (desktop).
-     On mobile the parallax is skipped so will-change would only waste
-     a compositing layer for each card.                                */
-  .works-polaroid-wrap {
-    will-change: auto;
-  }
+  .recog li:last-child .recog-row { border-bottom: 1px solid rgba(240, 237, 232, 0.2); }
 
-  @media (min-width: 768px) {
-    .works-polaroid-wrap {
-      will-change: transform;
-    }
-  }
-
-  /* Polaroid card — receives 3-D tilt only */
-  .works-polaroid {
-    position: relative;
-    display: block;
-    text-decoration: none;
-    background: #F0EDE8;
-    padding: 0.75rem 0.75rem 0.85rem;
-    cursor: pointer;
-    transition: box-shadow 0.3s ease;
-  }
-
-  .works-polaroid:hover {
-    box-shadow: 0 30px 80px rgba(0,0,0,0.5);
-  }
-
-  /* Image area — clips the oversized inner wrapper + anchors overlays */
-  .works-polaroid-img {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    overflow: hidden;
-    display: block;
-  }
-
-  /* Inner wrapper — 240px taller (120px extra top + bottom) to absorb ±100px shift */
-  .works-polaroid-img-inner {
-    width: 100%;
-    height: calc(100% + 240px);
-    margin-top: -120px;
-    will-change: transform;
-  }
-
-  .works-polaroid-img-inner img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-
-  /* Caption strip */
-  .works-polaroid-caption {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    padding: 0.9rem 0.25rem 0;
-  }
-
-  .works-polaroid-title {
-    font-family: 'Clash Display', sans-serif;
-    font-size: clamp(0.9rem, 1.4vw, 1.3rem);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    text-transform: uppercase;
-    color: #0A0A0A;
-  }
-
-  .works-polaroid-cat {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.65rem;
-    letter-spacing: 0.04em;
-    color: rgba(10, 10, 10, 0.5);
-    text-transform: uppercase;
-  }
-
-  /* marquee styles live outside @layer — see end of file */
-
-  /* ── Coming-soon overlay ────────────────────────────────────────────────── */
-  .works-polaroid--soon {
-    cursor: default;
-  }
-
-  .works-polaroid-soon-overlay {
+  /* hovering opens the row along its centre line into its own negative */
+  .recog-row::before {
+    content: '';
     position: absolute;
     inset: 0;
-    background: rgba(10, 10, 10, 0.55);
+    background: #fff;
+    mix-blend-mode: difference;
+    clip-path: inset(50% 0);
+    transition: clip-path 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .recog-name {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(2rem, 4.2vw, 4.2rem);
+    line-height: 1.02;
+  }
+
+  .recog-detail { max-width: 30rem; line-height: 1.55; }
+
+  .recog-when { font-variant-numeric: tabular-nums; }
+
+  @media (hover: hover) {
+    .recog-row:hover::before,
+    .recog-row:focus-visible::before { clip-path: inset(0); }
+  }
+
+  @media (min-width: 1024px) {
+    .recog-row {
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 13rem;
+      align-items: center;
+    }
+
+    .recog-when { text-align: right; }
+  }
+
+  /* ── Draw a circle ── */
+  .play {
+    background: #0A0A0A;
+    padding: 0 4vw 10rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .play-pad {
+    position: relative;
+    height: min(78vh, 52rem);
+    border: 1px solid rgba(240, 237, 232, 0.2);
+  }
+
+  .play-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+
+  .play-read {
+    position: absolute;
+    inset: 0;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    backdrop-filter: blur(2px);
-    -webkit-backdrop-filter: blur(2px);
+    gap: 1rem;
+    padding: 0 6vw;
+    text-align: center;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
   }
 
-  .works-polaroid-soon-overlay span {
-    font-family: 'Clash Display', sans-serif;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: #F0EDE8;
-    border: 1px solid rgba(240, 237, 232, 0.4);
-    padding: 0.4rem 0.9rem;
+  .play-title,
+  .play-score {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(3.2rem, 9vw, 9rem);
+    line-height: 0.95;
   }
 
-  /* See More button */
-  .works-see-more-wrap {
+  .play-note {
+    margin-top: 1.25rem;
+    color: rgba(240, 237, 232, 0.7);
+    line-height: 1.55;
+  }
+
+  .play-note a { text-decoration: underline; text-underline-offset: 0.2em; }
+
+  /* ── Chapter bar ── */
+  .guide {
+    position: fixed;
+    left: 50%;
+    bottom: 1.25rem;
+    z-index: 70;
     display: flex;
-    justify-content: center;
-    margin-top: 6rem;
-  }
-
-  .works-see-more {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 1rem 2.2rem;
-    border: 1.5px solid rgba(240, 237, 232, 0.4);
-    color: #F0EDE8;
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.8rem;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    text-decoration: none;
-    transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
-  }
-
-  .works-see-more:hover {
+    align-items: stretch;
+    max-width: calc(100vw - 1.5rem);
     background: #F0EDE8;
     color: #0A0A0A;
-    border-color: #F0EDE8;
+    font-size: 0.875rem;
+    line-height: 1.25;
+    transform: translateX(-50%);
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s;
+  }
+
+  /* the site nav sits on the bottom edge during the hero */
+  .guide--hero { bottom: 4.75rem; }
+
+  .guide--away {
+    visibility: hidden;
+    transform: translate(-50%, 12rem);
+    transition: transform 0.4s cubic-bezier(0.7, 0, 0.84, 0), visibility 0s 0.4s;
+  }
+
+  body.menu-open .guide { visibility: hidden; }
+
+  .guide-ask {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% + 0.5rem);
+    padding: 1.25rem;
+    background: #F0EDE8;
+    animation: guide-open 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .guide-ask p {
+    font-family: 'Instrument Serif', serif;
+    font-size: 2rem;
+    line-height: 1;
+    margin-bottom: 0.9rem;
+  }
+
+  .guide .guide-ask button {
+    display: block;
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    border-top: 1px solid rgba(10, 10, 10, 0.2);
+    font-size: 1rem;
+    font-weight: 700;
+    text-align: left;
+  }
+
+  /* opens along its centre line, like everything else here */
+  @keyframes guide-open {
+    from { clip-path: inset(50% 0); }
+    to { clip-path: inset(0); }
+  }
+
+  .guide-now {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 19rem;
+    padding: 0.5rem 0.25rem;
+  }
+
+  .guide-name { font-weight: 700; }
+
+  .guide button { min-width: 2.75rem; min-height: 2.75rem; }
+
+  .guide-step { font-size: 1.35rem; }
+  .guide-step:disabled { opacity: 0.25; }
+
+  .guide-tour {
+    padding: 0 1.1rem;
+    font-weight: 700;
+    white-space: nowrap;
+    background: #0A0A0A;
+    color: #F0EDE8;
+    margin: 4px;
+  }
+
+  .guide button:not(:disabled):hover { background: #0A0A0A; color: #F0EDE8; }
+  .guide .guide-tour:hover { background: #F0EDE8; color: #0A0A0A; }
+
+  .guide button:focus-visible,
+  .play-note a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -4px;
+  }
+
+  @media (max-width: 640px) {
+    .guide-now { width: 7.5rem; }
+    .guide-hint { display: none; }
+    .guide--hero { bottom: 4.25rem; }
+    .play-pad { height: min(58vh, 30rem); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .guide-tour { display: none; }
   }
 
   /* ── Latest logs (home) ── */
@@ -692,6 +1092,7 @@
     font-weight: 700;
     letter-spacing: -0.03em;
     line-height: 0.95;
+    word-spacing: 0.15em;
     text-transform: uppercase;
   }
 
@@ -712,11 +1113,41 @@
     border-top: 1px solid rgba(240, 237, 232, 0.2);
     font-size: clamp(1.05rem, 1.6vw, 1.5rem);
     line-height: 1.35;
-    transition: opacity 0.25s ease;
   }
 
-  .home-logs-link:hover {
-    opacity: 0.6;
+  .home-logs-name {
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .home-logs-preview { display: none; }
+
+  @media (hover: hover) and (min-width: 1024px) {
+    .home-logs-link { position: relative; }
+
+    .home-logs-name { max-width: 55%; }
+
+    .home-logs-preview {
+      display: block;
+      position: absolute;
+      right: 14vw;
+      top: 50%;
+      width: 20vw;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      z-index: 1;
+      pointer-events: none;
+      transform: translateY(-50%);
+      clip-path: inset(50% 0);
+      transition: clip-path 0.3s cubic-bezier(0.7, 0, 0.84, 0);
+    }
+
+    .home-logs-link:hover .home-logs-preview,
+    .home-logs-link:focus-visible .home-logs-preview {
+      clip-path: inset(0);
+      transition: clip-path 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .home-logs-link:hover .home-logs-name { transform: translateX(1.2vw); }
   }
 
   .home-logs-link time {
@@ -819,126 +1250,20 @@
       display: none !important;
     }
 
-    /* ── Works — single-column polaroids so cards read at desktop scale ── */
     .works-section {
       padding: 4.5rem 5vw 6rem;
     }
 
-    .works-grid {
-      grid-template-columns: 1fr;
-      gap: 2.25rem;
-      max-width: 420px;
-      margin: 0 auto;
-    }
-
-    /* Ensure wrap + card fill exactly their grid cell — nothing more */
-    .works-polaroid-wrap,
-    .works-polaroid {
-      width: 100%;
-      max-width: 100%;
-      overflow: hidden;
-    }
-
-    /* Tighter padding + square image so cards don't tower on small screens */
-    .works-polaroid {
-      padding: 0.55rem 0.55rem 0.65rem;
-    }
-
-    .works-polaroid-img {
-      aspect-ratio: 1 / 1;
-    }
-
-    /* Reduce inner parallax overhang to something proportionate on mobile —
-       ±40px travel instead of ±100px keeps the effect while avoiding
-       the 240px overflow that breaks containment on narrow cards           */
-    .works-polaroid-img-inner {
-      height: calc(100% + 80px);
-      margin-top: -40px;
-    }
-
-    /* Smaller caption text */
-    .works-polaroid-title {
-      font-size: 0.8rem;
-    }
-
-    .works-polaroid-cat {
-      font-size: 0.55rem;
-    }
-
-    /* Smaller marquee on mobile */
-    .works-marquee-track span {
-      font-size: 0.6rem;
-      padding-right: 1.5rem;
-    }
-
-    .works-marquee-wrap {
-      padding: 0.35rem 0 0.1rem;
-      margin-top: 0.35rem;
-    }
-
     .works-header {
       flex-direction: column;
-      align-items: flex-start;
       gap: 0.05em;
       margin-bottom: 2.75rem;
-      font-size: clamp(2.8rem, 16vw, 5.5rem);
-    }
-
-    .works-see-more-wrap {
-      margin-top: 2.75rem;
     }
 
     .wia-role-row {
       width: 100%;
       text-align: center;
       transform-origin: center center;
-    }
-
-    /* ── Footer ── */
-    .ft-footer {
-      height: auto;
-      min-height: 100svh;
-      min-height: 100dvh;
-    }
-
-    .ft-bar {
-      flex-direction: column;
-      gap: 2rem;
-      padding: 4rem 6vw 1.25rem;
-    }
-
-    .ft-bar-col--right {
-      align-items: flex-start;
-    }
-
-    .ft-bar-link {
-      font-size: clamp(1.15rem, 5vw, 1.7rem);
-    }
-
-    .ft-physics {
-      height: 42vw;
-      min-height: 140px;
-      flex: none;
-    }
-
-    .ft-block {
-      transform-origin: center;
-    }
-
-    .ft-name {
-      font-size: clamp(2.6rem, 16vw, 7rem);
-      padding: 0 2vw 1rem;
-    }
-
-    .ft-name-title {
-      letter-spacing: -0.04em;
-    }
-  }
-
-  @media (max-width: 640px) {
-    .works-header {
-      flex-direction: column;
-      gap: 0;
     }
   }
 
@@ -1001,6 +1326,8 @@
     line-height: 1.1;
   }
 
+  .ft-bar-email { text-align: inherit; }
+
   /* Physics playground — flex:1 fills whatever space remains between bar and name */
   .ft-physics {
     position: relative;
@@ -1008,6 +1335,17 @@
     flex: 1;
     min-height: 0;
     z-index: 5;
+  }
+
+  /* Glyph sea behind the blocks, which invert it. It reaches up past the
+     playground and thins out behind the links. */
+  .waves {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 150%;
+    pointer-events: none;
   }
 
   /* Draggable blocks — negative fill via difference blend */
@@ -1049,30 +1387,29 @@
 
   .ft-name-copy  { font-family: 'Clash Display', sans-serif; text-transform: uppercase; }
   .ft-name-title { font-family: 'Instrument Serif', serif;   font-weight: 400; letter-spacing: -0.03em; }
-}
 
-/* ── Polaroid marquee (animated via GSAP in Works.jsx, not CSS) ──────────── */
-.works-marquee-wrap {
-  overflow: hidden;
-  width: 100%;
-  border-top: 1px solid rgba(10, 10, 10, 0.15);
-  padding: 0.6rem 0 0.25rem;
-  margin-top: 0.65rem;
-}
+  /* Must follow the base footer rules above, or they win */
+  @media (max-width: 767px) {
+    .ft-footer {
+      height: auto;
+      min-height: 100svh;
+    }
 
-.works-marquee-track {
-  display: inline-flex;
-  flex-shrink: 0;
-  will-change: transform;
-}
+    .ft-bar {
+      flex-wrap: wrap;
+      gap: 2.25rem 0;
+      padding: 5.5rem 5vw 1.5rem;
+    }
 
-.works-marquee-track span {
-  display: block;
-  white-space: nowrap;
-  flex-shrink: 0;
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.9rem;
-  letter-spacing: 0.03em;
-  color: rgba(10, 10, 10, 0.6);
-  padding-right: 2.5rem;
+    .ft-bar-col { flex: 0 0 50%; }
+    .ft-bar-col--right { align-items: flex-start; }
+
+    .ft-physics {
+      flex: 1 0 auto;
+      height: 52vw;
+      min-height: 180px;
+    }
+
+    .ft-name { font-size: clamp(3.4rem, 19vw, 7rem); }
+  }
 }

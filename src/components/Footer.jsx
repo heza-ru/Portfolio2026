@@ -1,6 +1,8 @@
 import React, { useEffect, useRef } from 'react'
 import Matter from 'matter-js'
 import gsap from 'gsap'
+import AsciiWaves from './AsciiWaves'
+import EmailButton from './EmailButton'
 import HoverChars from './HoverChars'
 
 /* Italic every 'a' — same pattern as hero title */
@@ -35,7 +37,7 @@ const LINKS = {
         { label: 'Home',    href: '#hero' },
         { label: 'About',   href: '#about' },
         { label: 'Works',   href: '#works' },
-        { label: 'Contact', href: '#footer' },
+        { label: 'Contact', href: '#contact' },
         { label: 'Labs',    href: '/labs/' },
         { label: 'Logs',    href: '/logs/' },
     ],
@@ -62,7 +64,7 @@ const MAX_FILL = 0.4
    fallen clear — two shapes born inside each other. */
 const DROP_EVERY_STEPS = 7        // ≈120 ms at 60 fps
 
-export default function Footer() {
+export default function Footer({ audioDataRef }) {
     const sectionRef   = useRef(null)
     const containerRef = useRef(null)
 
@@ -439,12 +441,16 @@ export default function Footer() {
                                 <HoverChars stagger={0.025} duration={0.45}>{l.label}</HoverChars>
                             </a>
                         ))}
+                        <EmailButton className="ft-bar-link ft-bar-email">
+                            <HoverChars stagger={0.025} duration={0.45}>Email</HoverChars>
+                        </EmailButton>
                     </div>
                 </div>
             </div>
 
             {/* ── Physics playground ───────────────────────────────────── */}
             <div ref={containerRef} className="ft-physics">
+                <AsciiWaves audioDataRef={audioDataRef} />
                 {(isMobile() ? BLOCKS_MOBILE : BLOCKS_DESKTOP).map(([w, h], i) => (
                     <div
                         key={i}

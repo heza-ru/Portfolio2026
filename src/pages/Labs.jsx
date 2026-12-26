@@ -1,64 +1,25 @@
+import { WORKS } from '../data/site'
 import './subpage.css'
-
-const PROJECTS = [
-    {
-        id: 1,
-        index: '01',
-        title: 'Tuneminal',
-        category: 'CLI',
-        tech: 'Go',
-        year: '2025',
-        description: 'A lightweight open-source karaoke machine for your terminal. Play songs, follow time-synced lyrics, and sing from the command line, with an animated visualizer and a very forgiving score. No GUI required.',
-        tags: ['Go', 'Audio', 'CLI', 'Open Source'],
-        link: 'https://github.com/heza-ru/Tuneminal',
-        comingSoon: false,
-    },
-    {
-        id: 2,
-        index: '02',
-        title: 'Netstalgia',
-        category: 'Web App',
-        tech: 'Next.js',
-        year: '2025',
-        description: 'A lovingly cursed 90s-style web app that loads like dial-up. Complete with pixel-art loading bars, pop-up ads, a fully functional guestbook, a Windows 95 desktop environment, and the iconic dancing baby GIF.',
-        tags: ['Next.js', 'TypeScript', 'Nostalgia', 'Design'],
-        link: 'https://netstalgia.netlify.app',
-        comingSoon: false,
-    },
-    {
-        id: 3,
-        index: '03',
-        title: 'Project Localhost',
-        category: 'Infrastructure',
-        tech: 'Raspberry Pi 5',
-        year: '2026',
-        description: 'A Raspberry Pi 5 local infrastructure stack running Pi-hole for DNS resolution, Home Assistant for automation, and a fully self-hosted LLM — entirely on your own hardware, zero cloud dependency.',
-        tags: ['Raspberry Pi', 'Self-hosted', 'Infrastructure', 'LLM'],
-        link: 'https://github.com/heza-ru/Project-Localhost',
-        comingSoon: true,
-    },
-]
 
 function ProjectCard({ project }) {
     return (
         <li className="sp-item">
             <div className="sp-item-meta">
-                <span>{project.index}</span>
                 <span>{project.year}</span>
             </div>
 
             <h2 className="sp-item-title">{project.title}</h2>
-            <p className="sp-item-cat">{project.category} · {project.tech}</p>
+            <p className="sp-item-cat">{project.category}</p>
             <p className="sp-item-desc">{project.description}</p>
 
-            <div className="sp-tags">
-                {project.tags.map(tag => (
-                    <span key={tag} className="sp-tag">{tag}</span>
-                ))}
-            </div>
+            {project.credit && (
+                <p className="sp-item-desc">
+                    Fork of <a href={project.credit.url} target="_blank" rel="noopener noreferrer" className="underline">{project.credit.name}</a>
+                </p>
+            )}
 
             {project.comingSoon ? (
-                <span className="sp-item-soon">Coming Soon</span>
+                <span className="sp-item-soon">Coming soon</span>
             ) : (
                 <a
                     href={project.link}
@@ -66,7 +27,7 @@ function ProjectCard({ project }) {
                     rel="noopener noreferrer"
                     className="sp-item-cta"
                 >
-                    View Project ↗
+                    {project.linkLabel} ↗
                 </a>
             )}
         </li>
@@ -96,7 +57,7 @@ export default function Labs() {
 
                 <main>
                     <ul className="sp-list">
-                        {PROJECTS.map(p => <ProjectCard key={p.id} project={p} />)}
+                        {WORKS.map(p => <ProjectCard key={p.id} project={p} />)}
                     </ul>
                 </main>
 

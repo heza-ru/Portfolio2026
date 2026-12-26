@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { reportLoad } from '../utils/loadProgress'
+import { createAsciiPass } from './asciiPass'
 
 const lerp = (a, b, t) => a + (b - a) * t
 
@@ -67,20 +68,22 @@ export default function HeroModel({ className = '', audioDataRef = null, scrollP
             }
 
             const scene = new THREE.Scene()
-            scene.background = new THREE.Color(0x0a0a0a)
 
             const camera = new THREE.PerspectiveCamera(IS_MOBILE ? 42 : 45, w / h, 0.1, 1000)
             camera.position.set(0, IS_MOBILE ? 0.1 : 0, IS_MOBILE ? 5.2 : 5)
 
             const renderer = new THREE.WebGLRenderer({
-                antialias: !IS_MOBILE,
+                antialias: false,   // the scene target is multisampled instead
                 alpha: false,
                 precision: IS_MOBILE ? 'mediump' : 'highp',
                 powerPreference: IS_MOBILE ? 'low-power' : 'high-performance',
                 failIfMajorPerformanceCaveat: false,
             })
+            /* Glyphs need the sharp canvas; the model itself renders smaller (sceneScale) */
+            const pixelRatio = Math.min(window.devicePixelRatio, 2)
+            renderer.setPixelRatio(pixelRatio)
             renderer.setSize(w, h)
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio, IS_MOBILE ? 1 : 1.5))
+            renderer.setClearColor(0x000000, 0)
             renderer.outputColorSpace = THREE.SRGBColorSpace
             renderer.toneMapping = THREE.ACESFilmicToneMapping
             renderer.toneMappingExposure = IS_MOBILE ? 1.1 : 0.85
@@ -90,6 +93,19 @@ export default function HeroModel({ className = '', audioDataRef = null, scrollP
             container.style.opacity = '0'
             container.style.transition = 'opacity 0.5s ease'
             container.appendChild(renderer.domElement)
+
+            const ascii = await createAsciiPass(renderer, {
+                cellW: IS_MOBILE ? 5 : 7,
+                cellH: IS_MOBILE ? 8 : 11,
+                samples: IS_MOBILE ? 0 : 4,
+                sceneScale: Math.min(1, (IS_MOBILE ? 1 : 1.5) / pixelRatio),
+            })
+            if (disposed) {
+                ascii.dispose()
+                renderer.dispose()
+                return
+            }
+            ascii.resize()
 
             const pmrem = new THREE.PMREMGenerator(renderer)
             pmrem.compileEquirectangularShader()
@@ -150,7 +166,7 @@ export default function HeroModel({ className = '', audioDataRef = null, scrollP
                     scene.add(modelGroup)
                     container.style.opacity = '1'
                     // Paint one frame immediately even if the loop is paused
-                    renderer.render(scene, camera)
+                    ascii.render(scene, camera)
                     reportLoad('hero', 1)
                 },
                 (xhr) => {
@@ -179,6 +195,26 @@ export default function HeroModel({ className = '', audioDataRef = null, scrollP
                 pushCleanup(() => window.removeEventListener('mousemove', onMouseMove))
             }
 
+            /* Lens: opens under a moving pointer (or finger), closes when it rests */
+            const lens = { x: 0, y: 0, r: 0, until: 0 }
+            const onLensMove = (e) => {
+                const p = e.touches ? e.touches[0] : e
+                const box = container.getBoundingClientRect()
+                lens.x = (p.clientX - box.left) * pixelRatio
+                lens.y = (box.bottom - p.clientY) * pixelRatio
+                if (lens.r < 1) ascii.lens.set(lens.x, lens.y, 0)
+                lens.until = performance.now() + 1400
+            }
+            const lensEvent = IS_MOBILE ? 'touchmove' : 'mousemove'
+            window.addEventListener(lensEvent, onLensMove, { passive: true })
+            pushCleanup(() => window.removeEventListener(lensEvent, onLensMove))
+
+            const updateLens = (now) => {
+                const open = now < lens.until ? (IS_MOBILE ? 70 : 130) * pixelRatio : 0
+                lens.r = lerp(lens.r, open, 0.09)
+                ascii.lens.set(lerp(ascii.lens.x, lens.x, 0.16), lerp(ascii.lens.y, lens.y, 0.16), lens.r)
+            }
+
             const syncSize = () => {
                 const nw = container.clientWidth
                 const nh = container.clientHeight
@@ -186,6 +222,7 @@ export default function HeroModel({ className = '', audioDataRef = null, scrollP
                 camera.aspect = nw / nh
                 camera.updateProjectionMatrix()
                 renderer.setSize(nw, nh)
+                ascii.resize()
             }
             window.addEventListener('resize', syncSize)
             pushCleanup(() => window.removeEventListener('resize', syncSize))
@@ -219,6 +256,7 @@ export default function HeroModel({ className = '', audioDataRef = null, scrollP
                 lastTime = now
                 elapsed += delta
 
+                updateLens(now)
                 mouse.x = lerp(mouse.x, target.x, 0.08)
                 mouse.y = lerp(mouse.y, target.y, 0.08)
 
@@ -233,7 +271,7 @@ export default function HeroModel({ className = '', audioDataRef = null, scrollP
                         modelGroup.scale.setScalar(baseScale * (1 + (raw.bass || 0) * 0.03))
                         rimLight.intensity = baseRimIntensity + (raw.treble || 0) * 0.4
                     }
-                    renderer.render(scene, camera)
+                    ascii.render(scene, camera)
                     return
                 }
 
@@ -273,7 +311,7 @@ export default function HeroModel({ className = '', audioDataRef = null, scrollP
                     rimLight.intensity = baseRimIntensity + smooth.treble * 0.5
                 }
 
-                renderer.render(scene, camera)
+                ascii.render(scene, camera)
             }
 
             const startLoop = () => {
@@ -340,6 +378,7 @@ export default function HeroModel({ className = '', audioDataRef = null, scrollP
             pushCleanup(() => {
                 stopLoop()
                 envTexture.dispose()
+                ascii.dispose()
                 renderer.dispose()
                 if (renderer.domElement.parentNode === container) {
                     container.removeChild(renderer.domElement)

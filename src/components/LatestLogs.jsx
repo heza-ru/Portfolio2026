@@ -15,7 +15,15 @@ export default function LatestLogs() {
                 {LATEST.map(p => (
                     <li key={p.id}>
                         <a href={`/logs/${p.id}/`} className="home-logs-link">
-                            <span>{p.title}</span>
+                            <span className="home-logs-name">{p.title}</span>
+                            {/* Hover preview, opened along its centre line like the works stage */}
+                            <img
+                                className="home-logs-preview"
+                                src={`/logs/articles/${p.id}/images/hero-836.avif`}
+                                alt=""
+                                loading="lazy"
+                                decoding="async"
+                            />
                             <time dateTime={p.date}>{formatStoryDate(p.date)}</time>
                         </a>
                     </li>

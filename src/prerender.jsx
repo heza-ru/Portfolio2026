@@ -1,7 +1,7 @@
 /** Build-time only: loaded by scripts/prerender.mjs. Never imported by the client bundles. */
 import { StrictMode } from 'react'
 import { renderToString } from 'react-dom/server'
-import { BIO, WORKS } from './data/site'
+import { BIO, PROCESS, RECOGNITION, WORKS } from './data/site'
 import { POSTS } from './data/logPosts'
 import LatestLogs from './components/LatestLogs'
 import Labs from './pages/Labs'
@@ -20,12 +20,26 @@ function HomeStatic() {
             <p>Engineer, Designer, Consultant</p>
             <h2>Who I Am</h2>
             <p>{BIO}</p>
+            <h2>How I work</h2>
+            {PROCESS.map(s => (
+                <section key={s.name}>
+                    <h3>{s.name}</h3>
+                    <p>{s.text}</p>
+                </section>
+            ))}
             <h2>Selected Works</h2>
             {WORKS.map(w => (
                 <section key={w.id}>
                     <h3>{w.comingSoon ? w.title : <a href={w.link}>{w.title}</a>}</h3>
-                    <p>{w.category} · {w.year}</p>
+                    <p>{w.category} · {w.year}{w.credit && <> · Fork of <a href={w.credit.url}>{w.credit.name}</a></>}</p>
                     <p>{w.description}</p>
+                </section>
+            ))}
+            <h2>Recognition</h2>
+            {RECOGNITION.map(r => (
+                <section key={r.title}>
+                    <h3>{r.link ? <a href={r.link}>{r.title}</a> : r.title}</h3>
+                    <p>{r.detail} {r.when}</p>
                 </section>
             ))}
             <LatestLogs />

@@ -1,258 +1,205 @@
 import { useEffect, useRef, useState } from 'react'
+import { useLenis } from '@studio-freight/react-lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { WORKS } from '../data/site'
 
-/* ── 3-D tilt helpers ───────────────────────────────────────────────────── */
-const lerp = (a, b, t) => a + (b - a) * t
-const IS_MOBILE = typeof window !== 'undefined' && window.innerWidth < 768
+/* The pinned stage needs room and a wheel; everyone else gets a plain list. */
+const PINNED = '(min-width: 1024px) and (min-height: 600px) and (hover: hover) and (prefers-reduced-motion: no-preference)'
+const STACKED = '(prefers-reduced-motion: no-preference) and (max-width: 1023px), (prefers-reduced-motion: no-preference) and (max-height: 599px), (prefers-reduced-motion: no-preference) and (hover: none)'
 
-function useTilt(ref) {
-    useEffect(() => {
-        /* No mouse on touch devices — skip the RAF loop entirely. */
-        if (IS_MOBILE) return
+/* Scroll distance per project, in viewport heights. The cut plays in the
+   middle of each step, so every project also gets time at rest. */
+const STEP_VH = 0.8
+const REST = 0.45
+const LAST = WORKS.length - 1
+const NEGATIVE = 'invert(1) grayscale(1)'
+const POSITIVE = 'invert(0) grayscale(0)'
 
-        const el = ref.current
-        if (!el) return
+/* The roles pin in WhoIAm is created after the intro, i.e. later than these
+   triggers but higher up the page. A lower priority makes them measure after
+   it, so its pin spacing is included. */
+const refreshPriority = -1
 
-        let raf, cx = 0, cy = 0, tx = 0, ty = 0
+/* A loose pile: each print sits at its own angle */
+const TILT = [-1.6, 1.1, -0.7, 1.8, -1.2, 0.8, -0.5]
 
-        function tick() {
-            cx = lerp(cx, tx, 0.1)
-            cy = lerp(cy, ty, 0.1)
-            el.style.transform = `perspective(900px) rotateY(${cx}deg) rotateX(${cy}deg) scale3d(1.03,1.03,1.03)`
-            raf = requestAnimationFrame(tick)
-        }
-
-        function onMove(e) {
-            const r = el.getBoundingClientRect()
-            const nx = (e.clientX - r.left) / r.width  - 0.5   // -0.5 … 0.5
-            const ny = (e.clientY - r.top)  / r.height - 0.5
-            tx =  nx * 18     // max ±9 deg horizontal
-            ty = -ny * 12     // max ±6 deg vertical
-        }
-
-        function onEnter() {
-            raf = requestAnimationFrame(tick)
-        }
-
-        function onLeave() {
-            cancelAnimationFrame(raf)
-            tx = 0; ty = 0
-            function easeOut() {
-                cx = lerp(cx, 0, 0.12)
-                cy = lerp(cy, 0, 0.12)
-                el.style.transform = `perspective(900px) rotateY(${cx}deg) rotateX(${cy}deg) scale3d(1,1,1)`
-                if (Math.abs(cx) > 0.01 || Math.abs(cy) > 0.01) {
-                    raf = requestAnimationFrame(easeOut)
-                } else {
-                    el.style.transform = ''
-                }
-            }
-            raf = requestAnimationFrame(easeOut)
-        }
-
-        el.addEventListener('mouseenter', onEnter)
-        el.addEventListener('mousemove',  onMove)
-        el.addEventListener('mouseleave', onLeave)
-
-        return () => {
-            cancelAnimationFrame(raf)
-            el.removeEventListener('mouseenter', onEnter)
-            el.removeEventListener('mousemove',  onMove)
-            el.removeEventListener('mouseleave', onLeave)
-        }
-    }, [])
+function Photo({ work, alt }) {
+    if (!work.image) return <div className="works-blank">Coming soon</div>
+    return (
+        <img
+            src={`/works/${work.image}.avif`}
+            srcSet={`/works/${work.image}-800.avif 800w, /works/${work.image}.avif 1600w`}
+            sizes="(min-width: 1024px) 62vw, 92vw"
+            alt={alt}
+            loading="lazy"
+            decoding="async"
+            draggable="false"
+        />
+    )
 }
 
-/* ── Marquee strip ──────────────────────────────────────────────────────── */
-function Marquee({ text }) {
-    /* Two identical spans inside a flex track.
-       The animation translates the track by -50% (= exactly one span width),
-       then instantly resets to 0 — creating a seamless infinite loop.        */
-    const copy = `${text}   ·   `
+function Polaroid({ work, alt }) {
     return (
-        <div className="works-marquee-wrap" aria-hidden="true">
-            <div className="works-marquee-track">
-                <span>{copy}</span>
-                <span>{copy}</span>
+        <div className="works-polaroid">
+            <div className="works-photo"><Photo work={work} alt={alt} /></div>
+            <div className="works-caption">
+                <span>{work.title}</span>
+                <span>{work.year}</span>
             </div>
         </div>
     )
 }
 
-/* ── Single polaroid card ───────────────────────────────────────────────── */
-function PolaroidCard({ work, column }) {
-    const [hovered, setHovered] = useState(false)
-    const cardRef = useRef(null)
-
-    useTilt(cardRef)
-
-    const Tag = work.comingSoon ? 'div' : 'a'
-    const linkProps = work.comingSoon
-        ? {}
-        : { href: work.link, target: '_blank', rel: 'noopener noreferrer' }
-
+function Item({ work, active, tilt }) {
+    const external = { target: '_blank', rel: 'noopener noreferrer' }
+    const halves = (
+        <>
+            <div className="works-half works-half--top"><Polaroid work={work} alt={`${work.title} screenshot`} /></div>
+            <div className="works-half works-half--bottom" aria-hidden="true"><Polaroid work={work} alt="" /></div>
+        </>
+    )
     return (
-        <div className={`works-polaroid-wrap works-polaroid-wrap--${column}`}>
-            <Tag
-                ref={cardRef}
-                {...linkProps}
-                className={`works-polaroid${work.comingSoon ? ' works-polaroid--soon' : ''}`}
-                style={{ transformStyle: 'preserve-3d' }}
-                onMouseEnter={() => setHovered(true)}
-                onMouseLeave={() => setHovered(false)}
-            >
-                <div className="works-polaroid-img">
-                    <div className="works-polaroid-img-inner">
-                        <img
-                            src={hovered && work.gif ? work.gif : work.image}
-                            alt={work.title}
-                            draggable="false"
-                            loading="lazy"
-                            decoding="async"
-                        />
-                    </div>
+        <li className={`works-item${active ? ' is-active' : ''}`} style={{ '--tilt': `${tilt}deg` }}>
+            {work.comingSoon
+                ? <div className="works-media">{halves}</div>
+                /* The text link below is the accessible one; this is a bigger target for the mouse */
+                : <a className="works-media" href={work.link} {...external} tabIndex={-1} data-cursor="Open">{halves}</a>}
 
-                    {/* Coming-soon overlay sits above the image */}
-                    {work.comingSoon && (
-                        <div className="works-polaroid-soon-overlay">
-                            <span>Coming Soon</span>
-                        </div>
-                    )}
+            <div className="works-text">
+                <h3 className="works-title">{work.title}</h3>
+                <div>
+                    <p className="works-desc">{work.description}</p>
+                    <p className="works-meta">
+                        {work.category}, {work.year}
+                        {work.credit && (
+                            <>. Fork of <a href={work.credit.url} {...external}>{work.credit.name}</a></>
+                        )}
+                    </p>
                 </div>
-
-                <div className="works-polaroid-caption">
-                    <h3 className="works-polaroid-title">{work.title}</h3>
-                    <span className="works-polaroid-cat">{work.category} · {work.year}</span>
-                </div>
-
-                {/* Scrolling description marquee */}
-                <Marquee text={work.description} />
-
-            </Tag>
-        </div>
+                {!work.comingSoon && (
+                    <a className="works-link" href={work.link} {...external}>{work.linkLabel}</a>
+                )}
+            </div>
+        </li>
     )
 }
 
-/* ── Section ────────────────────────────────────────────────────────────── */
 export default function Works() {
-    const containerRef = useRef(null)
+    const rootRef = useRef(null)
+    const stageRef = useRef(null)
+    const triggerRef = useRef(null)
+    const [active, setActive] = useState(0)
+    const lenis = useLenis()
 
     useEffect(() => {
-        /* ── Marquee — GSAP-driven so it isn't blocked by the global
-           prefers-reduced-motion CSS override (animation-duration:0.001ms)  */
-        const marqueeKills = []
-        document.querySelectorAll('.works-marquee-track').forEach(track => {
-            /* Wait one frame so the DOM has painted and scrollWidth is correct */
-            requestAnimationFrame(() => {
-                const spanW = track.children[0]?.scrollWidth
-                if (!spanW) return
+        const stage = stageRef.current
+        const items = gsap.utils.toArray('.works-item', stage)
+        const mm = gsap.matchMedia(rootRef)
 
-                const tween = gsap.fromTo(track,
-                    { x: 0 },
-                    { x: -spanW, duration: 18, ease: 'none', repeat: -1 }
-                )
+        mm.add(PINNED, () => {
+            stage.classList.add('works-stage--pinned')
+            /* First project on top; each one parts to uncover the next */
+            gsap.set(items, { zIndex: i => items.length - i })
 
-                /* Pause / resume on pointer enter / leave */
-                const card = track.closest('.works-polaroid')
-                if (card) {
-                    const pause  = () => tween.pause()
-                    const resume = () => tween.play()
-                    card.addEventListener('mouseenter', pause)
-                    card.addEventListener('mouseleave', resume)
-                    marqueeKills.push(() => {
-                        card.removeEventListener('mouseenter', pause)
-                        card.removeEventListener('mouseleave', resume)
+            const tl = gsap.timeline({
+                defaults: { ease: 'power2.inOut', duration: 1 - REST },
+                scrollTrigger: {
+                    trigger: stage,
+                    refreshPriority,
+                    start: 'top top',
+                    end: () => `+=${window.innerHeight * STEP_VH * LAST}`,
+                    pin: true,
+                    scrub: 0.6,
+                    anticipatePin: 1,
+                    invalidateOnRefresh: true,
+                    onUpdate: self => setActive(Math.round(self.progress * LAST)),
+                },
+            })
+            items.forEach((item, i) => {
+                if (i === LAST) return
+                const at = i + REST / 2
+                tl.to(item.querySelector('.works-half--top'), { yPercent: -50.5 }, at)
+                    .to(item.querySelector('.works-half--bottom'), { yPercent: 50.5 }, at)
+                    .fromTo(items[i + 1].querySelectorAll('img, .works-blank'),
+                        { scale: 1.18 }, { scale: 1 }, at)
+                    /* the next print arrives as a film negative and develops */
+                    .fromTo(items[i + 1].querySelectorAll('.works-photo'),
+                        { filter: NEGATIVE }, { filter: POSITIVE }, at)
+            })
+            /* Pad to a whole number of steps so progress maps 1:1 to projects */
+            tl.set({}, {}, LAST)
+            triggerRef.current = tl.scrollTrigger
+
+            return () => {
+                stage.classList.remove('works-stage--pinned')
+                triggerRef.current = null
+            }
+        })
+
+        /* Phones and tablets: each picture opens along the same line on entry */
+        mm.add(STACKED, () => {
+            items.forEach(item => {
+                const media = item.querySelector('.works-media')
+                gsap.fromTo(media,
+                    { clipPath: 'inset(50% 0% 50% 0%)' },
+                    {
+                        clipPath: 'inset(0% 0% 0% 0%)',
+                        ease: 'none',
+                        scrollTrigger: { trigger: media, refreshPriority, start: 'top 95%', end: 'top 45%', scrub: true },
                     })
-                }
-
-                marqueeKills.push(() => tween.kill())
+                gsap.fromTo(item.querySelectorAll('.works-photo'),
+                    { filter: NEGATIVE },
+                    {
+                        filter: POSITIVE,
+                        ease: 'none',
+                        scrollTrigger: { trigger: media, refreshPriority, start: 'top 60%', end: 'top 30%', scrub: true },
+                    })
             })
         })
 
-        const ctx = gsap.context(() => {
-
-            /* ── Card parallax (desktop only) ───────────────────────────────── */
-            if (window.innerWidth >= 768) {
-                document.querySelectorAll('.works-polaroid-wrap').forEach((wrap, i) => {
-                    const isLeft = i % 2 === 0
-                    gsap.fromTo(wrap,
-                        { y: isLeft ? 120 : 0   },
-                        {
-                            y:    isLeft ? -80  : -40,
-                            ease: 'none',
-                            scrollTrigger: {
-                                trigger:             wrap,
-                                start:               'top bottom',
-                                end:                 'bottom top',
-                                scrub:               true,
-                                invalidateOnRefresh: true,
-                            },
-                        }
-                    )
-                })
-            }
-
-            /* ── Image inner parallax ───────────────────────────────────────────
-               Desktop only — mobile CSS overhang + scrubbed transforms fight
-               native momentum scroll and feel jittery.                        */
-            if (!IS_MOBILE) {
-                document.querySelectorAll('.works-polaroid-img-inner').forEach(inner => {
-                    gsap.fromTo(inner,
-                        { y: 100 },
-                        {
-                            y:    -100,
-                            ease: 'none',
-                            scrollTrigger: {
-                                trigger:             inner.closest('.works-polaroid-wrap'),
-                                start:               'top bottom',
-                                end:                 'bottom top',
-                                scrub:               true,
-                                invalidateOnRefresh: true,
-                            },
-                        }
-                    )
-                })
-            }
-        }, containerRef)
-
-        return () => {
-            ctx.revert()
-            marqueeKills.forEach(fn => fn())
-        }
+        return () => mm.revert()
     }, [])
 
-    return (
-        <div ref={containerRef} id="works" className="works-section" style={{ backgroundColor: '#0A0A0A' }}>
+    const goTo = i => {
+        const st = triggerRef.current
+        if (!st) return
+        const y = st.start + ((st.end - st.start) * i) / LAST
+        if (lenis) lenis.scrollTo(y)
+        else window.scrollTo({ top: y, behavior: 'smooth' })
+    }
 
+    return (
+        <div ref={rootRef} id="works" className="works-section">
             <h2 className="works-header">
                 <span>Selected</span>{' '}
                 <span>Works</span>
             </h2>
 
-            <div className="works-grid-wrap">
-                <div className="works-grid">
-                    {WORKS.map((work, i) => (
-                        <PolaroidCard
-                            key={work.id}
-                            work={work}
-                            column={i % 2 === 0 ? 'left' : 'right'}
-                        />
-                    ))}
+            {/* Wrapper keeps React's tree intact when GSAP adds its pin spacer */}
+            <div>
+                <div ref={stageRef} className="works-stage">
+                    <nav className="works-index" aria-label="Projects">
+                        {WORKS.map((work, i) => (
+                            <button
+                                key={work.id}
+                                type="button"
+                                aria-current={i === active}
+                                onClick={() => goTo(i)}
+                            >
+                                {work.title}
+                            </button>
+                        ))}
+                    </nav>
+                    <ul className="works-list">
+                        {WORKS.map((work, i) => <Item key={work.id} work={work} active={i === active} tilt={TILT[i % TILT.length]} />)}
+                    </ul>
                 </div>
             </div>
 
-            {/* ── See More ── */}
-            <div className="works-see-more-wrap">
-                <a href="https://github.com/heza-ru" target="_blank" rel="noopener noreferrer" className="works-see-more">
-                    <span>See More</span>
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                        <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square"/>
-                    </svg>
-                </a>
-            </div>
-
+            <a href="https://github.com/heza-ru" target="_blank" rel="noopener noreferrer" className="works-link works-more">
+                See all projects on GitHub
+            </a>
         </div>
     )
 }

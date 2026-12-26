@@ -7,7 +7,7 @@ const Footer = lazy(() => import('./Footer'))
  * (~chunk) is not downloaded/parsed during the hero experience.
  * Placeholder preserves height to avoid CLS.
  */
-export default function LazyFooter() {
+export default function LazyFooter({ audioDataRef }) {
     const anchorRef = useRef(null)
     const [ready, setReady] = useState(false)
 
@@ -34,7 +34,7 @@ export default function LazyFooter() {
     }, [])
 
     return (
-        <div ref={anchorRef}>
+        <div ref={anchorRef} id="contact">
             {ready ? (
                 <Suspense
                     fallback={
@@ -45,7 +45,7 @@ export default function LazyFooter() {
                         />
                     }
                 >
-                    <Footer />
+                    <Footer audioDataRef={audioDataRef} />
                 </Suspense>
             ) : (
                 <div

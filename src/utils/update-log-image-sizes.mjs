@@ -27,9 +27,9 @@ for (const id of readdirSync(articles).sort((a, b) => a - b)) {
     const avif = resolve(dir, 'hero.avif')
     const small = resolve(dir, 'hero-836.avif')
     if (isOlder(avif, png)) {
-        await sharp(png).resize(1672, 941, { fit: 'cover' }).avif({ quality: 50 }).toFile(avif)
+        await sharp(png).resize(1672, 941, { fit: 'cover' }).avif({ quality: 70 }).toFile(avif)
     }
-    if (isOlder(small, avif)) await sharp(avif).resize(836).avif({ quality: 50 }).toFile(small)
+    if (isOlder(small, avif)) await sharp(avif).resize(836).avif({ quality: 70 }).toFile(small)
     for (const file of readdirSync(dir).sort()) {
         /* PNGs are sources; the build does not ship them (see vite.config.js). */
         if (!/\.(avif|webp|jpe?g|gif|svg)$/i.test(file)) continue

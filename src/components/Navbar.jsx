@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { motion, AnimatePresence, useMotionValue, animate } from 'framer-motion'
 import gsap from 'gsap'
+import EmailButton from './EmailButton'
 import HoverChars from './HoverChars'
 
 /* ── Angular icon primitives (square caps, miter joins) ── */
@@ -79,7 +80,7 @@ const navLinks = [
     { name: 'Index',   url: '#hero' },
     { name: 'About',   url: '#about' },
     { name: 'Works',   url: '#works' },
-    { name: 'Contact', url: '#footer' },
+    { name: 'Contact', url: '#contact' },
     { name: 'Labs',    url: '/labs/' },
     { name: 'Logs',    url: '/logs/' },
 ]
@@ -136,7 +137,6 @@ function ItalicAName({ children }) {
 const SOCIAL_LINKS = [
     { label: 'GitHub', href: 'https://github.com/heza-ru' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/heza/' },
-    { label: 'Email', href: 'mailto:mohammadhaider325@gmail.com' },
 ]
 
 export default function Navbar({ isLoaded, isMuted, toggleMute }) {
@@ -476,10 +476,13 @@ export default function Navbar({ isLoaded, isMuted, toggleMute }) {
                             className="mt-12 flex gap-6 font-mono text-xs uppercase tracking-widest opacity-40"
                         >
                             {SOCIAL_LINKS.map(s => (
-                                <a key={s.label} href={s.href} target={s.href.startsWith('mailto:') ? undefined : '_blank'} rel={s.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'} className="hover:opacity-100 hover:text-accent transition-opacity">
+                                <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" className="hover:opacity-100 hover:text-accent transition-opacity">
                                     <HoverChars stagger={0.025} duration={0.4}>{s.label}</HoverChars>
                                 </a>
                             ))}
+                            <EmailButton className="uppercase hover:opacity-100 hover:text-accent transition-opacity">
+                                <HoverChars stagger={0.025} duration={0.4}>Email</HoverChars>
+                            </EmailButton>
                         </motion.div>
                     </div>
 
