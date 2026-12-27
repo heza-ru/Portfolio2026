@@ -7,10 +7,11 @@
     "dev": "vite",
     "prebuild": "node src/utils/update-log-image-sizes.mjs && node scripts/generate-seo.mjs",
     "build": "vite build && node scripts/prerender.mjs",
-    "test": "node --test scripts/shield.test.mjs scripts/sitemap.test.mjs",
+    "test": "node --test scripts/shield.test.mjs scripts/sitemap.test.mjs scripts/attention.test.mjs",
     "preview": "vite preview",
     "deploy:cf": "npm run build && npm test && wrangler deploy",
     "preview:cf": "npm run build && wrangler dev",
+    "voice": "node scripts/tour-voice.mjs",
     "generate:favicons": "node scripts/generate-favicons.mjs"
   },
   "dependencies": {

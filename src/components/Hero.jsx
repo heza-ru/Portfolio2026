@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, lazy, Suspense } from 'react'
 import { useScroll, useTransform, motion } from 'framer-motion'
 import { reportLoad } from '../utils/loadProgress'
+import { ROLE } from '../data/site'
 
 /* three.js (~130 KB gzip) lives in its own chunk so the intro can paint
    before it is parsed. The import starts at module load — in parallel with
@@ -39,9 +40,9 @@ function fitToWidth(el, targetWidth) {
 }
 
 export default function Hero({ isLoaded, audioDataRef }) {
-    // scrollWrapper is 250vh tall — gives scroll distance while the inner
+    // scrollWrapper is 200vh tall — gives scroll distance while the inner
     // section is pinned. useScroll tracks this wrapper so scrollYProgress
-    // goes 0→1 over the full 150vh of "extra" scroll room.
+    // goes 0→1 over the full 100vh of "extra" scroll room.
     const scrollWrapper = useRef(null)
     const mohammadRef   = useRef(null)
     const haiderRef     = useRef(null)
@@ -99,13 +100,13 @@ export default function Hero({ isLoaded, audioDataRef }) {
     return (
         <>
             {/* Tall wrapper gives scroll distance while the inner section stays pinned */}
-            <div ref={scrollWrapper} id="hero" className="relative z-0 h-[200dvh] md:h-[250vh]">
+            <div ref={scrollWrapper} id="hero" className="relative z-0 h-[200dvh] md:h-[200vh]">
                 <section className="hero-sticky sticky top-0 z-0 h-[100dvh] w-full overflow-hidden flex items-center justify-center bg-[#0A0A0A]">
 
                     {/* ── Back name: Mohammad ── */}
                     <motion.div
                         style={{ y: yTextBack, opacity: textOpacity }}
-                        className="absolute z-[5] left-[5%] md:left-[8%] top-[18%] md:top-[30%] pointer-events-none mix-blend-difference max-w-[90vw] overflow-hidden"
+                        className="hero-first absolute z-[5] left-[5%] md:left-[8%] top-[18%] md:top-[30%] pointer-events-none mix-blend-difference max-w-[90vw] overflow-hidden"
                     >
                         <motion.h1
                             initial={{ x: '-40%', opacity: 0 }}
@@ -118,6 +119,14 @@ export default function Hero({ isLoaded, audioDataRef }) {
                             {/* One h1 for the full name; the visible "Haider" below is a separate layer */}
                             <span className="sr-only"> Haider</span>
                         </motion.h1>
+                        <motion.p
+                            initial={{ y: '110%' }}
+                            animate={isLoaded ? { y: '0%' } : {}}
+                            transition={{ duration: 1, ease: [0.16, 1, 0.3, 1], delay: 0.9 }}
+                            className="hero-role"
+                        >
+                            {ROLE[0]} <span>{ROLE[1]}</span>
+                        </motion.p>
                     </motion.div>
 
                     {/* ── 3D model ── */}
@@ -152,8 +161,6 @@ export default function Hero({ isLoaded, audioDataRef }) {
 
                 </section>
             </div>
-
-            <div id="hero-sentinel" className="h-px w-full bg-transparent" aria-hidden="true" />
         </>
     )
 }

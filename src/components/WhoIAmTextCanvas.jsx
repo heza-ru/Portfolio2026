@@ -216,9 +216,15 @@ export default function WhoIAmTextCanvas({ wrapRef }) {
             }
         }
 
-        render()
+        /* only lay the text out while it can be seen */
+        const io = new IntersectionObserver(([e]) => {
+            cancelAnimationFrame(rafId)
+            if (e.isIntersecting) render()
+        }, { rootMargin: '20% 0px' })
+        io.observe(wrapRef.current)
 
         return () => {
+            io.disconnect()
             cancelAnimationFrame(rafId)
             clearTimeout(resizeTimer)
             window.removeEventListener('resize', onResize)

@@ -1,0 +1,151 @@
+/* Size and place come from the springs in Block.jsx */
+.block {
+  position: fixed;
+  left: 0;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  z-index: 70;
+  width: 60px;
+  height: 60px;
+  overflow: hidden;
+  visibility: hidden;
+  background: #F0EDE8;
+  color: #0A0A0A;
+  transform-origin: 50% 100%;
+  will-change: transform, width;
+}
+.block[data-in] { visibility: visible; }
+.is-touring .block { visibility: hidden; }
+
+.block :focus-visible { outline: 2px solid currentColor; outline-offset: -5px; }
+
+/* ── The eye ── */
+.block-eye { position: absolute; left: 0; bottom: 0; z-index: 2; width: 60px; height: 60px; }
+.block-eye i {
+  position: absolute;
+  inset: 20px;
+  background: currentColor;
+  transition: scale 0.09s linear, border-radius 0.5s var(--spring), rotate 0.6s var(--spring);
+}
+.block-eye.is-shut i { scale: 1 0.1; }
+.is-open .block-eye i { scale: 1.2 0.14; rotate: 180deg; }
+@media (hover: hover) { .block-eye:hover i { scale: 1.25; } .is-open .block-eye:hover i { scale: 1.5 0.14; } }
+
+/* ── The row ── */
+.block-row {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  height: 60px;
+  padding-left: 56px;
+  transition: opacity 0.2s ease, visibility 0s;
+}
+.is-open .block-row, .block[data-tight] .block-row { opacity: 0; visibility: hidden; transition: opacity 0.1s ease, visibility 0s 0.1s; }
+
+.block-step { flex: none; width: 44px; height: 60px; font-size: 1.5rem; line-height: 1; }
+.block-step:disabled { opacity: 0.25; }
+
+.block-now { display: grid; min-width: 0; padding: 0 0.5rem; text-align: left; opacity: var(--sure, 1); }
+.block-now > span { overflow: hidden; }
+.block-name { font-family: 'Instrument Serif', serif; font-size: 1.7rem; line-height: 1.1; }
+.block-line { min-width: 14.5rem; font-size: 0.9375rem; line-height: 1.3; }
+
+.block-offer { flex: none; margin: 5px; animation: block-offer 0.6s var(--cut); }
+.block-offer > * {
+  display: flex;
+  align-items: center;
+  height: 50px;
+  padding: 0 1.15rem;
+  background: #0A0A0A;
+  color: #F0EDE8;
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+@keyframes block-offer { from { clip-path: inset(50% 0); } to { clip-path: inset(0); } }
+
+.block-gone {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 8px;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(var(--gone, 0));
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+.block:not([data-tight]) .block-gone { right: auto; width: 20px; }
+
+/* ── The menu ── */
+.block-menu {
+  position: absolute;
+  left: 0;
+  bottom: 60px;
+  width: min(28rem, calc(100vw - 24px));
+  max-height: calc(100svh - 108px);
+  padding: 1rem 0 0.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.12s ease, visibility 0s 0.12s;
+}
+.is-open .block-menu { opacity: 1; visibility: visible; transition: opacity 0.25s ease 0.08s, visibility 0s; }
+
+.block-menu li button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 20px;
+  font-family: 'Instrument Serif', serif;
+  font-size: clamp(1.75rem, 4.6svh, 2.4rem);
+  line-height: 1.15;
+  text-align: left;
+}
+.block-menu li button > span:first-child { transition: translate 0.6s var(--spring); }
+.block-menu li button:is(:hover, :focus-visible) > span:first-child { translate: 0.35em 0; }
+.block-menu [aria-current] > span:first-child::before {
+  content: '';
+  display: inline-block;
+  width: 0.4em;
+  height: 0.4em;
+  margin-right: 0.3em;
+  vertical-align: 0.08em;
+  background: currentColor;
+}
+.block-seen { font: 700 0.875rem/1 'IBM Plex Mono', monospace; white-space: pre; opacity: 0.55; }
+
+.block-more { display: flex; flex-wrap: wrap; gap: 0 0.25rem; margin: 0.6rem 20px 0; padding-top: 0.4rem; border-top: 1px solid rgba(10, 10, 10, 0.2); }
+.block-more > * { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.6rem; font-size: 1rem; font-weight: 700; }
+.block-more > :first-child { margin-left: -0.6rem; }
+
+.block-foot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  height: 60px;
+  padding-right: 5px;
+  font-size: 1rem;
+  font-weight: 700;
+  opacity: 0;
+  visibility: hidden;
+}
+.is-open .block-foot { opacity: 1; visibility: visible; transition: opacity 0.25s ease 0.1s; }
+.block-foot button { min-height: 50px; padding: 0 1.1rem; white-space: nowrap; }
+.block-foot .block-tour { background: #0A0A0A; color: #F0EDE8; }
+
+@media (max-width: 767px) {
+  .block { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .block-back, .block-line { display: none; }
+  .block-row { padding-left: 54px; }
+  .block-name { font-size: 1.6rem; }
+}

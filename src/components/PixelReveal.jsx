@@ -196,7 +196,7 @@ export default PixelReveal
 
 /* ─────────────────────────────────────────────────────────────
    usePixelOverlay
-   For full-screen overlays (Preloader exit, Navbar open/close)
+   For full-screen overlays (Preloader exit)
    Returns { init, cover, reveal, kill }
    Call init(domElement) to attach to a fixed/absolute container.
 ───────────────────────────────────────────────────────────── */

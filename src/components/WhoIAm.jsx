@@ -79,6 +79,13 @@ export default function WhoIAm({ isReady = true }) {
 
             if (!rolesEl || !rows.length) return
 
+            /* Reduced motion: the words stand still and the bio is simply there */
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                gsap.set(dimEl, { clipPath: 'none', visibility: 'visible', color: '#F0EDE8' })
+                gsap.set(brightEl, { display: 'none' })
+                return
+            }
+
             /* ── 1. Role rows — slide in from alternating sides ─────────────── */
             gsap.set(rows[0], { x: '110%' })
             gsap.set(rows[1], { x: '-110%' })
@@ -256,10 +263,11 @@ export default function WhoIAm({ isReady = true }) {
     }, [isReady])
 
     return (
-        <div ref={containerRef} id="about" className="wia-container" style={{ backgroundColor: '#0A0A0A' }}>
+        <div ref={containerRef} className="wia-container" style={{ backgroundColor: '#0A0A0A' }}>
 
             {/* ── Section 1: Roles reveal ───────────────────────────────────── */}
-            <section className="wia-roles">
+            {/* the anchor sits here, not on the padded container, so links land on the finished words */}
+            <section id="about" className="wia-roles">
                 <div className="wia-role-row">ENGINEER</div>
                 <div className="wia-role-row">DESIGNER</div>
                 <div className="wia-role-row">CONSULTANT</div>

@@ -112,9 +112,6 @@
       overflow-x: clip;
     }
 
-    .safe-nav-pad {
-      padding-bottom: max(0.85rem, env(safe-area-inset-bottom));
-    }
   }
 }
 
@@ -151,7 +148,7 @@
     outline-offset: 2px;
   }
 
-  /* Clip-path helper used in the Navbar takeover */
+  /* Clip-path helper */
   .clip-circle-none {
     clip-path: circle(0% at 50% 50%);
   }
@@ -248,33 +245,24 @@
     font-size: 12px;
     font-weight: 600;
     line-height: 1;
-    opacity: 0;
-    /*
-     * Transition only opacity — compositor-only property (S-Tier).
-     * No transform: translateZ(0) here: applying it to 1600+ blocks
-     * simultaneously creates a GPU layer per block and blows out
-     * VRAM on any device. The parent overlay is already its own layer.
-     */
+    opacity: 0.88;
+    /* cells are created when lit and removed when out (GlobalDigitalEffect.jsx) */
+    animation: digital-grid-in 0.12s cubic-bezier(0.4, 0, 0.2, 1);
     transition: opacity 0.12s cubic-bezier(0.4, 0, 0.2, 1);
     text-shadow: 0 0 10px rgba(240, 237, 232, 0.6);
     -webkit-font-smoothing: antialiased;
     contain: strict;
   }
 
-  .digital-grid-block.active {
-    opacity: 0.88;
-  }
+  .digital-grid-block.is-leaving { opacity: 0; }
+
+  @keyframes digital-grid-in { from { opacity: 0; } }
 
   @media (prefers-reduced-motion: reduce) {
     .digital-grid-block {
       transition: none;
       animation: none;
     }
-  }
-
-  /* Hide custom scrollbar while the nav menu is open */
-  body.menu-open .scroll-progress-container {
-    visibility: hidden;
   }
 
   /* ── CODE (9) Split-Screen Preloader ─────────────────────────────────── */
@@ -334,8 +322,9 @@
     width: 100%;
   }
 
-  .pl-nice-text { font-size: clamp(2.4rem, 12vw, 7rem); }
-  .pl-im-text   { font-size: clamp(3.6rem, 22vw, 12rem); }
+  /* what fitToWidth() arrives at, so the type doesn't jump when it runs */
+  .pl-nice-text { font-size: 16.9vw; }
+  .pl-im-text   { font-size: 80.5vw; }
 
   /* Horizontal cut line — sweeps across then sits at the split seam */
   /* Load counter — rides just above the cut line while assets load */
@@ -375,6 +364,31 @@
     touch-action: none;
   }
 
+
+  /* What I do, on the clear side of the portrait */
+  .hero-role {
+    width: 0;                  /* the name alone decides how wide this box is */
+    min-width: 100%;
+    margin-top: 0.5em;
+    padding-bottom: 0.2em;     /* the box clips; keep the descenders */
+    font-family: 'Clash Display', sans-serif;
+    font-size: 4.75vw;
+    font-weight: 600;
+    line-height: 1.15;
+    white-space: nowrap;
+    color: #fff;
+  }
+
+  @media (min-width: 768px) {
+    .hero-role { font-size: clamp(1.125rem, min(2.2vw, 3.6vh), 2.75rem); }
+    .hero-role span { display: block; }
+  }
+
+  /* upright tablets: the shoulders fill the space below the name, so it goes above */
+  @media (min-width: 768px) and (max-aspect-ratio: 1/1) {
+    .hero-first { display: flex; flex-direction: column; }
+    .hero-role { order: -1; margin: 0 0 0.5em; }
+  }
 
   /* ── CODE (10) Who I Am section ──────────────────────────────────────── */
 
@@ -518,7 +532,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
     gap: 3vw;
-    padding: 6.5rem 4vw 6rem;
+    padding: 4rem 4vw 7rem;
   }
 
   .process-text {
@@ -558,8 +572,9 @@
 
   .process-more p {
     overflow: hidden;
-    max-width: 26rem;
-    line-height: 1.55;
+    font-size: clamp(1.125rem, min(0.95rem + 0.55vw, 2.8vh), 1.75rem);
+    max-width: 27em;
+    line-height: 1.45;
   }
 
   /* spacing lives inside the clipped box, so closed steps stay tight */
@@ -587,7 +602,7 @@
   .process-view {
     position: relative;
     min-height: 0;
-    margin: -3rem -4vw -6rem -3vw;     /* stops at the navbar, which inverts what is under it */
+    margin: -4rem -4vw -7rem -3vw;
   }
 
   .process-view canvas {
@@ -604,7 +619,7 @@
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: minmax(0, 1fr) auto;
       gap: 1rem;
-      padding: 5rem 5vw 5.5rem;
+      padding: 1.5rem 5vw 6rem;
     }
 
     .process-view { grid-row: 1; margin: -1.5rem -5vw 0; }
@@ -613,7 +628,14 @@
     .process-steps h3 { font-size: 1.9rem; }
   }
 
-  @media (prefers-reduced-motion: reduce) {
+  /* short windows */
+  @media (min-width: 768px) and (max-height: 620px) {
+    .process-stage { padding-top: 2.5rem; }
+    .process-title { font-size: min(5.4vw, 8vh); }
+    .process-steps h3 { font-size: min(4.6vw, 7vh); }
+  }
+
+  @media (prefers-reduced-motion: reduce), (max-height: 479px) {
     .process { height: auto; }
     .process-stage { position: static; height: auto; display: block; }
     .process-view { display: none; }
@@ -625,6 +647,7 @@
   /* ── Works: pinned stage (Works.jsx) ─────────────────────────────────── */
 
   .works-section {
+    overflow-x: clip;     /* prints fly in from off screen */
     background: #0A0A0A;
     padding: 8rem 4vw 10rem;
     position: relative;
@@ -653,71 +676,62 @@
 
   .works-index { display: none; }
 
-  .works-media {
-    display: block;
-    position: relative;
-    aspect-ratio: 16 / 11.6;
-    overflow: hidden;
-    transform: rotate(var(--tilt, 0deg));
-  }
+  .works-spot { position: relative; }
 
   /* Cream print on black: the page's negative */
-  .works-polaroid {
-    height: 100%;
+  .works-print {
     display: flex;
     flex-direction: column;
-    padding: clamp(0.55rem, 0.9vw, 0.9rem);
+    position: relative;
+    aspect-ratio: 108 / 86;     /* wide instant film */
+    border-radius: 3px;
+    overflow: hidden;
+    padding: clamp(0.6rem, 1vw, 1.1rem);
     padding-bottom: 0;
     background: #F0EDE8;
     color: #0A0A0A;
   }
 
-  .works-photo {
-    flex: 1;
-    min-height: 0;
-    overflow: hidden;
-    background: #0A0A0A;
-  }
-
-  .works-caption {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    height: clamp(2.4rem, 4vw, 3.6rem);
-    font-family: 'Clash Display', sans-serif;
-    font-size: clamp(0.95rem, 1.4vw, 1.3rem);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    text-transform: uppercase;
-  }
-
-  /* Each picture is two stacked copies, one per half, so it can part */
-  .works-half {
+  /* paper edge: catches light along the top left, falls away at the bottom right */
+  .works-print::after {
+    content: '';
     position: absolute;
     inset: 0;
-    overflow: hidden;
+    border-radius: inherit;
+    box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #B4ADA2;
+    pointer-events: none;
   }
 
-  /* small overlap hides the seam while closed */
-  .works-half--top    { clip-path: inset(0 0 calc(50% - 2px) 0); }
-  .works-half--bottom { clip-path: inset(50% 0 0 0); }
+  .works-shadow,
+  .works-negative { display: none; }
 
-  .works-half img {
+  .works-photo {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;     /* no backing colour: it would show as a dotted edge when tilted */
+  }
+
+  .works-photo img:not(.works-negative) {
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
 
-  .works-blank {
-    width: 100%;
-    height: 100%;
-    display: grid;
-    place-items: center;
-    background: #0A0A0A;
-    color: #F0EDE8;
-    font-family: 'Instrument Serif', serif;
-    font-size: clamp(2.5rem, 7vw, 7rem);
-    line-height: 1;
+  .works-negative { object-fit: cover; max-width: none; }
+
+  .works-caption {
+    gap: 1rem;
+    white-space: nowrap;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: clamp(2.8rem, 4.6vw, 4.4rem);
+    font-family: 'Clash Display', sans-serif;
+    font-size: clamp(0.9rem, 1.5vw, 1.5rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
   }
 
   .works-text { margin-top: 1.75rem; }
@@ -730,52 +744,52 @@
   }
 
   .works-desc {
-    max-width: 34rem;
-    line-height: 1.55;
+    max-width: 34em;
+    font-size: clamp(1.125rem, 1.02rem + 0.3vw, 1.5rem);
+    line-height: 1.5;
     color: rgba(240, 237, 232, 0.8);
   }
 
+  .works-facts {
+    margin-top: 0.6rem;
+    max-width: 40em;
+    font-size: clamp(1.0625rem, 1rem + 0.2vw, 1.25rem);
+    line-height: 1.35;
+  }
+
+  .works-facts div { display: grid; grid-template-columns: 4.5em 1fr; }
+  .works-facts dt { color: rgba(240, 237, 232, 0.6); }
+
   .works-meta {
-    margin-top: 0.75rem;
-    font-size: 0.875rem;
+    margin-top: 0.6rem;
+    font-size: 1rem;
     color: rgba(240, 237, 232, 0.6);
   }
 
   .works-meta a { text-decoration: underline; text-underline-offset: 0.2em; }
 
+  .works-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+    margin-top: 1.25rem;
+  }
+
   .works-link {
     display: inline-block;
-    margin-top: 1.25rem;
+    font-size: clamp(1.0625rem, 1rem + 0.2vw, 1.25rem);
     font-weight: 700;
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.35em;
   }
 
-  .works-link:hover { text-decoration-thickness: 3px; }
 
   .works-section a:focus-visible,
   .works-section button:focus-visible,
   .home-logs-link:focus-visible {
     outline: 2px solid #F0EDE8;
     outline-offset: 6px;
-  }
-
-  /* Pinned mode — set by Works.jsx on wide, hover-capable, motion-OK screens */
-  .works-stage--pinned {
-    height: 100vh;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    gap: 4vw;
-    /* the site nav docks to the top edge once scrolled */
-    padding: 5.5rem 0 5.25rem;   /* bottom: room for the chapter bar */
-  }
-
-  .works-stage--pinned .works-index {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: flex-start;
   }
 
   .works-index button {
@@ -795,66 +809,170 @@
     transform: translateX(1.2vw);
   }
 
-  .works-stage--pinned .works-list {
-    position: relative;
-    display: block;
-    min-height: 0;
+  /* The pile (same condition as PILE in Works.jsx) */
+  @media (prefers-reduced-motion: no-preference) and (min-height: 480px) {
+    .works-track { height: calc(100svh + var(--count) * 70vh); }
+
+    .works-stage {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      height: 100svh;
+      padding: 2.5rem 0 7rem;     /* room for the block below */
+    }
+
+    .works-list {
+      position: relative;
+      display: block;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .works-item {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      pointer-events: none;
+    }
+
+    .works-item.is-active { pointer-events: auto; }
+
+    .works-spot {
+      flex: 1;
+      min-height: 0;
+      z-index: 1;
+      container-type: size;
+    }
+
+    .works-print,
+    .works-shadow {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(94cqw, 90cqh * 108 / 86);
+      transform: translate(-50%, -50%);
+      will-change: transform;
+    }
+
+    .works-shadow {
+      display: block;
+      aspect-ratio: 108 / 86;
+      background: #000;
+      filter: blur(14px);
+    }
+
+    /* Prints in the pile are negatives in the dark; the one on top develops.
+       Only opacity moves: the negative is filtered once and kept. */
+    .works-negative {
+      display: block;
+      position: absolute;
+      /* a hair larger, so no colour shows along its edge */
+      inset: -1px;
+      width: calc(100% + 2px);
+      height: calc(100% + 2px);
+      filter: invert(1) grayscale(1);
+      will-change: opacity;
+      transition: opacity 0.35s ease;
+    }
+
+    /* half negative, half positive is flat grey, so it hurries through the middle */
+    .is-landed .works-negative {
+      opacity: 0;
+      transition: opacity 0.8s ease 0.12s;
+      transition-timing-function: linear(0, 0.3 30%, 0.7 40%, 0.9 65%, 1);
+    }
+
+    /* the positive stays out of sight until then, or its edge shows round the negative */
+    .works-photo img:not(.works-negative) { visibility: hidden; clip-path: inset(1px); transition: visibility 0s 0.35s; }
+    .is-landed .works-photo img:not(.works-negative) { visibility: inherit; transition: visibility 0s 0.12s; }
+
+    .works-print::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: #0A0A0A;
+      opacity: 0.38;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    .is-active .works-print::before,
+    .is-landed .works-print::before { opacity: 0; transition: none; }
+
+    /* the print carries the name; keep the heading for screen readers */
+    .works-title {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    /* the block names the tools; the space here goes to the part and the result */
+    @media (max-width: 1279px) { .works-tech { display: none; } }
+
+    @media (max-width: 1023px) and (max-height: 720px) {
+      .works-desc, .works-facts, .works-link { font-size: 1rem; line-height: 1.35; }
+      .works-meta, .works-facts { margin-top: 0.4rem; }
+      .works-links { margin-top: 0.6rem; }
+    }
+
+    .works-text {
+      min-height: min(14.75rem, 32vh);
+      visibility: hidden;
+      opacity: 0;
+      transform: translateY(1rem);
+      transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+    }
+
+    /* arrives as the print touches down */
+    .is-active.is-landed .works-text {
+      visibility: visible;
+      opacity: 1;
+      transform: none;
+      transition: opacity 0.3s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s;
+    }
   }
 
-  .works-stage--pinned .works-item {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    pointer-events: none;
-  }
+  @media (prefers-reduced-motion: no-preference) and (min-height: 480px) and (min-width: 1024px) {
+    .works-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      gap: 4vw;
+    }
 
-  .works-stage--pinned .works-item.is-active { pointer-events: auto; }
+    .works-index {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      position: relative;
+      z-index: 1;
+    }
 
-  .works-stage--pinned .works-media {
-    flex: 1;
-    min-height: 0;
-    aspect-ratio: auto;
-    background: transparent;
-  }
+    .works-text {
+      min-height: 0;
+      height: clamp(9.75rem, 17.5rem - 8.5vw, 12rem);     /* narrower columns wrap more */
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0 3rem;
+      align-content: start;
+    }
 
-  .works-stage--pinned .works-text {
-    height: 7.75rem;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0 3rem;
-    align-content: start;
-    visibility: hidden;
-    opacity: 0;
-    transform: translateY(1rem);
-    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
-  }
-
-  .works-stage--pinned .is-active .works-text {
-    visibility: visible;
-    opacity: 1;
-    transform: none;
-    transition: opacity 0.5s ease 0.12s, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.12s, visibility 0s;
-  }
-
-  /* the index already names the project; keep the heading for screen readers */
-  .works-stage--pinned .works-title {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
-  .works-stage--pinned .works-link {
-    grid-column: 2;
-    grid-row: 1;
-    margin-top: 0;
+    .works-links {
+      grid-column: 2;
+      grid-row: 1;
+      flex-direction: column;
+      align-items: flex-end;
+      margin-top: 0;
+    }
   }
 
   .works-more { margin-top: 5rem; }
 
-  #recognition, #play, #logs { scroll-margin-top: 84px; }
+  #recognition, #play, #logs { scroll-margin-top: 40px; }
 
   /* ── Recognition ── */
   .recog {
@@ -904,9 +1022,9 @@
     line-height: 1.02;
   }
 
-  .recog-detail { max-width: 30rem; line-height: 1.55; }
+  .recog-detail { max-width: 30em; font-size: clamp(1.125rem, 1.02rem + 0.3vw, 1.5rem); line-height: 1.5; }
 
-  .recog-when { font-variant-numeric: tabular-nums; }
+  .recog-when { font-size: clamp(1.0625rem, 1rem + 0.2vw, 1.25rem); font-variant-numeric: tabular-nums; }
 
   @media (hover: hover) {
     .recog-row:hover::before,
@@ -922,160 +1040,156 @@
     .recog-when { text-align: right; }
   }
 
-  /* ── Draw a circle ── */
+  /* ── Claim a taxi ── */
   .play {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem 5vw;
     background: #0A0A0A;
     padding: 0 4vw 10rem;
     position: relative;
     z-index: 1;
   }
 
-  .play-pad {
-    position: relative;
-    height: min(78vh, 52rem);
-    border: 1px solid rgba(240, 237, 232, 0.2);
-  }
-
-  .play-canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    touch-action: none;
-  }
-
-  .play-read {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 1rem;
-    padding: 0 6vw;
-    text-align: center;
-    pointer-events: none;
-    transition: opacity 0.25s ease;
-  }
-
-  .play-title,
-  .play-score {
-    font-family: 'Instrument Serif', serif;
-    font-size: clamp(3.2rem, 9vw, 9rem);
+  .play-title {
+    margin-bottom: 1rem;
+    font-family: 'Clash Display', sans-serif;
+    font-size: clamp(2.5rem, 11vw, 7rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    word-spacing: 0.12em;
     line-height: 0.95;
+    text-transform: uppercase;
   }
 
-  .play-note {
-    margin-top: 1.25rem;
-    color: rgba(240, 237, 232, 0.7);
-    line-height: 1.55;
-  }
+  .play-copy p,
+  .home-logs-lede { font-size: clamp(1.125rem, 1.02rem + 0.3vw, 1.5rem); }
 
-  .play-note a { text-decoration: underline; text-underline-offset: 0.2em; }
+  .play-copy p { max-width: 24em; line-height: 1.5; color: rgba(240, 237, 232, 0.8); }
 
-  /* ── Chapter bar ── */
-  .guide {
-    position: fixed;
-    left: 50%;
-    bottom: 1.25rem;
-    z-index: 70;
-    display: flex;
-    align-items: stretch;
-    max-width: calc(100vw - 1.5rem);
+  /* The form as the company bought it: ink on paper, in codes */
+  .play-form {
+    position: relative;
+    isolation: isolate;
     background: #F0EDE8;
     color: #0A0A0A;
-    font-size: 0.875rem;
-    line-height: 1.25;
-    transform: translateX(-50%);
-    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s;
-  }
-
-  /* the site nav sits on the bottom edge during the hero */
-  .guide--hero { bottom: 4.75rem; }
-
-  .guide--away {
-    visibility: hidden;
-    transform: translate(-50%, 12rem);
-    transition: transform 0.4s cubic-bezier(0.7, 0, 0.84, 0), visibility 0s 0.4s;
-  }
-
-  body.menu-open .guide { visibility: hidden; }
-
-  .guide-ask {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: calc(100% + 0.5rem);
-    padding: 1.25rem;
-    background: #F0EDE8;
-    animation: guide-open 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .guide-ask p {
-    font-family: 'Instrument Serif', serif;
-    font-size: 2rem;
-    line-height: 1;
-    margin-bottom: 0.9rem;
-  }
-
-  .guide .guide-ask button {
-    display: block;
-    width: 100%;
-    padding: 0.6rem 0.75rem;
-    border-top: 1px solid rgba(10, 10, 10, 0.2);
+    font-family: 'IBM Plex Mono', monospace;
     font-size: 1rem;
+  }
+
+  /* Help opens it along the centre line into its negative */
+  .play-form::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: #F0EDE8;     /* cream on cream is black, black is cream */
+    mix-blend-mode: difference;
+    clip-path: inset(50% 0);
+    transition: clip-path 0.7s var(--cut);
+    pointer-events: none;
+  }
+
+  .play-form:not([data-mode='alone']) { font-family: 'Satoshi', sans-serif; box-shadow: 0 0 0 1px rgba(240, 237, 232, 0.35); }
+  .play-form:not([data-mode='alone'])::after { clip-path: inset(0); }
+
+  .play-bar,
+  .play-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    padding: 0.8rem clamp(1rem, 2vw, 2rem);
+  }
+
+  .play-bar { border-bottom: 1px solid #0A0A0A; }
+  .play-foot { min-height: 5rem; border-top: 1px solid #0A0A0A; line-height: 1.35; }
+
+  .play-rows { position: relative; display: grid; grid-auto-rows: 1fr; }
+
+  .play-row {
+    display: grid;
+    gap: 0.5rem 2rem;
+    align-content: center;
+    padding: 0.7rem clamp(1rem, 2vw, 2rem);
+    transition: opacity 0.4s ease;
+  }
+
+  .play-row.is-later { opacity: 0.35; }
+
+  .play-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  .play-options button {
+    height: 2.9rem;
+    margin-left: -1px;
+    border: 1px solid #0A0A0A;
+    white-space: nowrap;
+  }
+
+  .play-options button.is-picked,
+  .play-help { background: #0A0A0A; color: #F0EDE8; }
+
+  .play-help {
+    flex: none;
+    height: 3.25rem;
+    padding: 0 1.5rem;
+    font-family: 'Satoshi', sans-serif;
+    font-size: 1.125rem;
     font-weight: 700;
-    text-align: left;
   }
 
-  /* opens along its centre line, like everything else here */
-  @keyframes guide-open {
-    from { clip-path: inset(50% 0); }
-    to { clip-path: inset(0); }
+  .play-form button:focus-visible { outline: 3px solid #0A0A0A; outline-offset: 3px; z-index: 1; }
+
+  /* Stands around the one question that matters now */
+  .play-mark {
+    position: absolute;
+    inset: 0 0 auto;
+    height: calc(100% / 4);
+    border: 4px solid #0A0A0A;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(calc(var(--at) * 100%));
+    transition: transform 0.8s var(--spring), opacity 0.3s ease 0.3s;
   }
 
-  .guide-now {
+  .play-form[data-mode='help'] .play-mark { opacity: 1; }
+
+  .play-result {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    width: 19rem;
-    padding: 0.5rem 0.25rem;
+    align-items: flex-start;
+    gap: 1.25rem;
+    padding: 1.5rem clamp(1rem, 4vw, 4rem);
+    background: #F0EDE8;
+    line-height: 1.45;
+    animation: play-open 0.7s var(--cut) both;
   }
 
-  .guide-name { font-weight: 700; }
+  @keyframes play-open { from { clip-path: inset(50% 0); } to { clip-path: inset(0); } }
 
-  .guide button { min-width: 2.75rem; min-height: 2.75rem; }
+  .play-paid { font-family: 'Instrument Serif', serif; font-size: clamp(2.8rem, 6vw, 6rem); line-height: 0.95; }
+  .play-result > p:not([class]) { max-width: 30em; }
+  .play-result dl div { display: grid; grid-template-columns: 6em 1fr; }
+  .play-result dt { opacity: 0.65; }
+  .play-result dd { font-weight: 700; font-variant-numeric: tabular-nums; }
 
-  .guide-step { font-size: 1.35rem; }
-  .guide-step:disabled { opacity: 0.25; }
-
-  .guide-tour {
-    padding: 0 1.1rem;
-    font-weight: 700;
-    white-space: nowrap;
-    background: #0A0A0A;
-    color: #F0EDE8;
-    margin: 4px;
-  }
-
-  .guide button:not(:disabled):hover { background: #0A0A0A; color: #F0EDE8; }
-  .guide .guide-tour:hover { background: #F0EDE8; color: #0A0A0A; }
-
-  .guide button:focus-visible,
-  .play-note a:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: -4px;
-  }
-
-  @media (max-width: 640px) {
-    .guide-now { width: 7.5rem; }
-    .guide-hint { display: none; }
-    .guide--hero { bottom: 4.25rem; }
-    .play-pad { height: min(58vh, 30rem); }
+  @media (min-width: 1024px) {
+    .play { grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); padding-bottom: 14.5rem; }
+    .play-row { grid-template-columns: 12rem minmax(0, 1fr); align-items: center; }
+    .play-rows { grid-auto-rows: clamp(5.5rem, 13.5vh, 8.5rem); }
+    .play-options button { height: clamp(2.9rem, 7vh, 4.25rem); }
+    .play-form { font-size: 1.125rem; }
+    .play-form:not([data-mode='alone']) { font-size: 1.25rem; }
+    .play-title { margin-bottom: 1.5rem; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .guide-tour { display: none; }
+    .play-form::after, .play-mark, .play-row { transition: none; }
+    .play-result { animation: none; }
   }
 
   /* ── Latest logs (home) ── */
@@ -1152,7 +1266,7 @@
 
   .home-logs-link time {
     font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.75rem;
+    font-size: 1rem;
     color: rgba(240, 237, 232, 0.6);
   }
 
@@ -1231,9 +1345,8 @@
     }
 
     .wia-role-row {
-      /* Near full-bleed title scale so ENGINEER / DESIGNER / CONSULTANT
-         read as loud as the hero names on a phone. */
-      font-size: clamp(3.2rem, 16vw, 6.5rem);
+      /* as large as CONSULTANT can be and still fit the screen */
+      font-size: min(13.4vw, 6.5rem);
       padding: 0 2vw;
       letter-spacing: -0.02em;
     }
@@ -1284,7 +1397,7 @@
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    padding: 5rem 4vw 1.5rem;
+    padding: 3rem 4vw 1.5rem;
     z-index: 10;
     position: relative;
     flex-shrink: 0;
@@ -1306,7 +1419,7 @@
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: rgba(240, 237, 232, 0.35);
+    color: rgba(240, 237, 232, 0.6);
   }
 
   .ft-bar-links {
@@ -1326,7 +1439,7 @@
     line-height: 1.1;
   }
 
-  .ft-bar-email { text-align: inherit; }
+  .ft-bar-email { text-align: inherit; width: fit-content; }
 
   /* Physics playground — flex:1 fills whatever space remains between bar and name */
   .ft-physics {
@@ -1369,6 +1482,9 @@
     cursor: grabbing;
   }
 
+  /* room under the name for the navigation block */
+  .ft-footer { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px)); }
+
   /* Large name text — sits behind the physics layer */
   .ft-name {
     display: flex;
@@ -1398,7 +1514,7 @@
     .ft-bar {
       flex-wrap: wrap;
       gap: 2.25rem 0;
-      padding: 5.5rem 5vw 1.5rem;
+      padding: 3rem 5vw 1.5rem;
     }
 
     .ft-bar-col { flex: 0 0 50%; }

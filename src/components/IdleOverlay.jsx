@@ -105,6 +105,8 @@ export default function IdleOverlay({ isReady = false }) {
 
         function show() {
             if (activeRef.current) return
+            /* someone is being shown around; ask again later */
+            if (document.documentElement.classList.contains('is-touring')) return resetTimer()
             activeRef.current     = true
             overlay.style.display = 'flex'
             tweenRef.current?.kill()

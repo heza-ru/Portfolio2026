@@ -11,6 +11,10 @@ function ProjectCard({ project }) {
             <h2 className="sp-item-title">{project.title}</h2>
             <p className="sp-item-cat">{project.category}</p>
             <p className="sp-item-desc">{project.description}</p>
+            <p className="sp-item-desc">
+                My part: {project.role}.<br />
+                Result: {project.result}.
+            </p>
 
             {project.credit && (
                 <p className="sp-item-desc">
@@ -18,18 +22,14 @@ function ProjectCard({ project }) {
                 </p>
             )}
 
-            {project.comingSoon ? (
-                <span className="sp-item-soon">Coming soon</span>
-            ) : (
-                <a
-                    href={project.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="sp-item-cta"
-                >
-                    {project.linkLabel} ↗
-                </a>
-            )}
+            <a
+                href={project.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="sp-item-cta"
+            >
+                {project.linkLabel} ↗
+            </a>
         </li>
     )
 }

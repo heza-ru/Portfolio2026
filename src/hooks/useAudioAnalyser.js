@@ -95,6 +95,26 @@ export function useAudioAnalyser(audioSrc) {
         }
     }, [audioSrc])
 
+    /* the tour's voice and the press sounds follow the sound button */
+    useEffect(() => { document.documentElement.dataset.sound = isMuted ? 'off' : 'on' }, [isMuted])
+
+    /* step back while the tour is talking */
+    useEffect(() => {
+        let raf = 0
+        const onDuck = (e) => {
+            cancelAnimationFrame(raf)
+            const to = e.detail ? 0.1 : 0.45
+            const ease = () => {
+                const audio = audioRef.current
+                if (audio) audio.volume += (to - audio.volume) * 0.06
+                if (!audio || Math.abs(to - audio.volume) > 0.005) raf = requestAnimationFrame(ease)
+            }
+            ease()
+        }
+        window.addEventListener('duck', onDuck)
+        return () => { cancelAnimationFrame(raf); window.removeEventListener('duck', onDuck) }
+    }, [])
+
     const toggleMute = async () => {
         if (ensureSetupRef.current) await ensureSetupRef.current()
         const audio = audioRef.current
@@ -107,6 +127,7 @@ export function useAudioAnalyser(audioSrc) {
             setIsMuted(false)
         } else {
             audio.muted = true
+            audio.pause()
             setIsMuted(true)
         }
     }

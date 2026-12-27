@@ -14,7 +14,7 @@ export default function LatestLogs() {
             <ul>
                 {LATEST.map(p => (
                     <li key={p.id}>
-                        <a href={`/logs/${p.id}/`} className="home-logs-link">
+                        <a href={`/logs/${p.id}/`} className="home-logs-link" data-cursor="Read">
                             <span className="home-logs-name">{p.title}</span>
                             {/* Hover preview, opened along its centre line like the works stage */}
                             <img

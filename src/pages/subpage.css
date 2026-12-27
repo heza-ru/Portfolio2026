@@ -222,14 +222,6 @@ img {
 }
 .sp-item-cta:hover { opacity: 1; }
 
-.sp-item-soon {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.68rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    opacity: 0.22;
-}
-
 /* ── Footer ───────────────────────────────────────────────────────────────── */
 
 .sp-footer {

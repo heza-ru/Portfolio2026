@@ -11,6 +11,8 @@ export default function Recognition() {
                         <li key={r.title}>
                             <Row
                                 className="recog-row"
+                                data-cursor={r.link ? 'Open' : undefined}
+                                data-cursor-dark=""
                                 {...(r.link && { href: r.link, target: '_blank', rel: 'noopener noreferrer' })}
                             >
                                 <h3 className="recog-name">{r.title}</h3>

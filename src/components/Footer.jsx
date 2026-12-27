@@ -80,29 +80,6 @@ export default function Footer({ audioDataRef }) {
             cleanups.push(() => target.removeEventListener(type, fn, opts))
         }
 
-        /* ── Navbar fade-out as footer enters ───────────────────────────────
-           Fades the navbar to invisible as the footer scrolls into view,
-           then restores it when scrolling back up.                         */
-        const navbar = document.querySelector('nav')
-        if (navbar) {
-            const navTween = gsap.to(navbar, {
-                opacity: 0,
-                ease: 'none',
-                scrollTrigger: {
-                    trigger: section,
-                    start:   'top 80%',   // start fading when footer is near
-                    end:     'top 20%',   // fully gone before footer top hits
-                    scrub:   true,
-                    invalidateOnRefresh: true,
-                },
-            })
-            cleanups.push(() => {
-                navTween.scrollTrigger?.kill()
-                navTween.kill()
-                gsap.set(navbar, { clearProps: 'opacity' })
-            })
-        }
-
         const elements = Array.from(container.querySelectorAll('.ft-block'))
         /* Until a block has a physics body it has no position — keep it hidden
            instead of letting all of them pile up at the top-left corner. */
@@ -340,6 +317,11 @@ export default function Footer({ audioDataRef }) {
             listen(container, 'mouseleave', releaseDrag)
             listen(document,  'mouseup',    releaseDrag)
 
+            /* Reduced motion: work the fall out unseen and show the settled pile */
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                for (let i = 0; i < 600; i++) step()
+                paint()
+            }
             start()
         }
 

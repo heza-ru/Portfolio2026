@@ -1,6 +1,9 @@
 /** Home page copy, shared by the live components and the prerendered HTML. */
 
-export const BIO = 'A multidisciplinary engineer, designer and consultant — passionate about merging design and engineering to craft smooth, interactive experiences. Building digital products with a focus on motion, performance, and lasting purpose.'
+/* Two lines on a wide screen, one on a phone */
+export const ROLE = ['Sales Engineer', 'at Whatfix, Bengaluru']
+
+export const BIO = 'I’m a Sales Engineer at Whatfix. I joined as an intern in 2023, and now I work with enterprise customers in North America, from the first call to the proof of concept. After hours I build open-source tools and odd websites. Two have won GitHub prizes.'
 
 /* How a deal goes from first call to signed-off proof. Order matters. */
 export const PROCESS = [
@@ -34,8 +37,9 @@ export const RECOGNITION = [
    PROJECT DATA — used by the home page, /labs/ and the prerendered HTML.
    Fields:
      image       — file name in public/works/ (<image>.avif and <image>-800.avif)
+     role        — what I did
+     result      — what came of it; only things a visitor can check
      credit      — upstream project, when this one builds on someone else's work
-     comingSoon  — no link yet; `link` is ignored
    ──────────────────────────────────────────────────────────────────────── */
 export const WORKS = [
     {
@@ -43,8 +47,11 @@ export const WORKS = [
         title: 'Pérégrination',
         category: 'WebGL, React Three Fiber',
         year: '2026',
-        description: 'Turns a Renaissance painting into a place you can walk through. Step into the School of Athens and hunt for 21 curiosities. Built at Opus Build Day, Bangalore.',
+        description: 'Turns a Renaissance painting into a place you can walk through, with 21 curiosities to find in the School of Athens.',
+        role: 'Concept, design and code, with Claude Opus describing each scene',
+        result: 'Built for Opus Build Day, Bengaluru. 24 paintings are open to explore',
         image: 'peregrination',
+        log: 24,
         link: 'https://peregrenation.vercel.app/',
         linkLabel: 'Visit site',
     },
@@ -53,7 +60,9 @@ export const WORKS = [
         title: 'Privasea',
         category: 'Go, React, SQLite',
         year: '2026',
-        description: 'Finds your personal data on broker sites and automates getting it removed. Scans, requests and evidence all stay on your own machine.',
+        description: 'Finds your personal data on broker sites and automates getting it removed. Everything stays on your own machine.',
+        role: 'Designed and built it alone',
+        result: 'Released as open source, free to run at home',
         image: 'privasea',
         link: 'https://github.com/heza-ru/Privasea',
         linkLabel: 'View on GitHub',
@@ -63,7 +72,9 @@ export const WORKS = [
         title: 'Disactivity',
         category: 'Tauri, Rust, React',
         year: '2026',
-        description: 'A desktop app that shows any game as “Playing” in your social apps, without installing it. My fork can run several games at once, stop them on a timer and be controlled from a phone.',
+        description: 'A desktop app that shows any game as “Playing” in your social apps, without installing it.',
+        role: 'My own fork: several games at once, timers and control from a phone',
+        result: 'Over 700 downloads and 50 stars on GitHub',
         credit: { name: 'holasoyender/disactivity', url: 'https://github.com/holasoyender/disactivity' },
         image: 'disactivity',
         link: 'https://github.com/heza-ru/Disactivity',
@@ -75,6 +86,8 @@ export const WORKS = [
         category: 'React, serverless',
         year: '2025',
         description: 'Enter a GitHub username and a pixel-art debugging duck roasts the profile, commit by commit.',
+        role: 'Designed and built it alone, in two days',
+        result: 'Live, and still roasting',
         image: 'gitgrill',
         link: 'https://gitgrill.netlify.app/',
         linkLabel: 'Visit site',
@@ -84,8 +97,11 @@ export const WORKS = [
         title: 'Netstalgia',
         category: 'Next.js, TypeScript',
         year: '2025',
-        description: 'A lovingly cursed 90s web app that loads like dial-up, with pop-up ads, a guestbook, a Windows 95 desktop and the dancing baby.',
+        description: 'A lovingly cursed 90s web app that loads like dial-up, with pop-up ads, a guestbook and the dancing baby.',
+        role: 'Designed and built it alone',
+        result: 'A winner in GitHub’s For the Love of Code, World Wide Wonders',
         image: 'netstalgia',
+        log: 3,
         link: 'https://netstalgia.netlify.app/',
         linkLabel: 'Visit site',
     },
@@ -94,18 +110,12 @@ export const WORKS = [
         title: 'Tuneminal',
         category: 'Go, CLI',
         year: '2025',
-        description: 'A karaoke machine for your terminal, with time-synced lyrics, a live audio visualizer and a very forgiving score.',
+        description: 'A karaoke machine for your terminal, with time-synced lyrics, an animated visualizer and a very forgiving score.',
+        role: 'Designed and built it alone, in two days',
+        result: 'A winner in GitHub’s For the Love of Code, Terminal Talent',
         image: 'tuneminal',
+        log: 2,
         link: 'https://github.com/heza-ru/Tuneminal',
         linkLabel: 'View on GitHub',
-    },
-    {
-        id: 'localhost',
-        title: 'Project Localhost',
-        category: 'Raspberry Pi 5',
-        year: '2026',
-        description: 'DNS, home automation and a self-hosted LLM running on one Raspberry Pi 5, with no cloud behind it.',
-        image: null,
-        comingSoon: true,
     },
 ]

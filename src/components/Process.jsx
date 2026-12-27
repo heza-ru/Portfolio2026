@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLenis } from '@studio-freight/react-lenis'
 import { PROCESS } from '../data/site'
+import { damp } from '../utils/damp'
 
 const LAST = PROCESS.length - 1
-const JUMP_MS = 1500
-const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const JUMP_MS = 1400
+const POW = 1.6           // a click answers at once, then takes its time to settle
+/* Same condition as the plain-list styles in index.css */
+const PLAIN = '(prefers-reduced-motion: reduce), (max-height: 479px)'
+const plain = () => window.matchMedia(PLAIN).matches
 
 /**
  * Four steps, four chrome props. Scrolling plays the changes; clicking a step
@@ -18,8 +22,15 @@ export default function Process() {
     const nowRef = useRef({ from: 0, to: 0, p: 0 })
     const liveRef = useRef(false)           // is the 3D scene running?
     const [active, setActive] = useState(0)
-    const [still] = useState(calm)          // CSS shows a plain list instead
+    const [still, setStill] = useState(plain)
     const lenis = useLenis()
+
+    useEffect(() => {
+        const query = window.matchMedia(PLAIN)
+        const apply = () => setStill(query.matches)
+        query.addEventListener('change', apply)
+        return () => query.removeEventListener('change', apply)
+    }, [])
 
     useEffect(() => {
         if (still) return
@@ -35,15 +46,15 @@ export default function Process() {
         /* without the scene, the text alone follows the scroll */
         const follow = () => setActive(Math.round(scrolled()))
         /* Where are we: mid-jump, or wherever the scroll says */
-        const read = () => {
+        const read = (dt) => {
             const target = scrolled()
             const jump = jumpRef.current
             if (jump) {
-                const p = Math.min(1, (performance.now() - jump.start) / JUMP_MS)
-                if (p >= 1) { jumpRef.current = null; pos = jump.to }
-                return { from: jump.from, to: jump.to, p }
+                const t = Math.min(1, (performance.now() - jump.start) / JUMP_MS)
+                if (t >= 1) { jumpRef.current = null; pos = jump.to }
+                return { from: jump.from, to: jump.to, p: 1 - (1 - t) ** POW, dir: jump.dir }
             }
-            pos += (target - pos) * 0.12
+            pos += (target - pos) * damp(0.12, dt)
             if (Math.abs(target - pos) < 0.001) pos = target
             const from = Math.min(LAST - 1, Math.floor(pos))
             /* each step holds still before it starts to change */
@@ -53,10 +64,10 @@ export default function Process() {
             raf = requestAnimationFrame(frame)
             scene.frame(ms / 1000)
         }
-        const track = () => {
-            const s = read()
+        const track = (dt) => {
+            const s = read(dt)
             nowRef.current = s
-            setActive(s.p < 0.5 ? s.from : s.to)
+            setActive(s.dir || s.p >= 0.5 ? s.to : s.from)
             return s
         }
         const sync = () => {
@@ -107,11 +118,24 @@ export default function Process() {
     }, [still])
 
     const goTo = (i) => {
-        const { from, to, p } = nowRef.current
-        const here = p < 0.5 ? from : to
+        /* pick the change up wherever it is, so a second click never snaps */
+        const now = nowRef.current
+        const dir = now.dir ?? 1
+        const back = now.p < 0.5 ? i === now.from : i !== now.to
+        const from = back ? now.to : now.p < 0.5 || i === now.to ? now.from : now.to
+        const moving = now.p > 0 && now.p < 1
+        const here = now.p < 0.5 ? now.from : now.to
+        const p = !moving ? 0 : back ? 1 - now.p : now.p
         const root = rootRef.current
         const y = root.getBoundingClientRect().top + window.scrollY + (root.offsetHeight - window.innerHeight) * i / LAST
-        if (liveRef.current && i !== here) jumpRef.current = { from: here, to: i, start: performance.now() }
+        if (liveRef.current && (moving || i !== here)) {
+            jumpRef.current = {
+                from: moving ? from : here,
+                to: i,
+                dir: moving ? (back ? -dir : dir) : Math.sign(i - here),
+                start: performance.now() - (1 - (1 - p) ** (1 / POW)) * JUMP_MS,
+            }
+        }
         /* the stage is stuck in place, so this move can't be seen */
         if (lenis) lenis.scrollTo(y, { immediate: true, force: true })
         else window.scrollTo(0, y)

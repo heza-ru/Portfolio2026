@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import MorphText from '../expression/MorphText'
 
 /* Joined only on click, so the address is never in the page, the static HTML
    or the bundle as one string for scrapers to collect. */
@@ -20,7 +21,9 @@ export default function EmailButton({ className, children = 'Email', ...rest }) 
     }
     return (
         <button type="button" className={className} onClick={onClick} {...rest}>
-            <span aria-live="polite">{copied ? 'Address copied' : children}</span>
+            {typeof children === 'string'
+                ? <MorphText live="polite">{copied ? 'Address copied' : children}</MorphText>
+                : <span aria-live="polite">{copied ? 'Address copied' : children}</span>}
         </button>
     )
 }

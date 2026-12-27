@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
 /* Four chrome props, one per step, each about one unit in radius.
@@ -33,6 +34,28 @@ function engraving() {
     return t
 }
 
+/** One mesh per material instead of one per part: about 4 draws per object, not 30. */
+function merge(group) {
+    const parts = new Map()
+    const keep = []
+    group.updateMatrixWorld(true)
+    group.traverse(m => {
+        if (!m.isMesh) return
+        if (m.isInstancedMesh) { keep.push(m); return }
+        const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()
+        g.applyMatrix4(m.matrixWorld)
+        if (!parts.has(m.material)) parts.set(m.material, [])
+        parts.get(m.material).push(g)
+        m.geometry.dispose()
+    })
+    group.clear()
+    parts.forEach((list, material) => {
+        group.add(new THREE.Mesh(mergeGeometries(list), material))
+        list.forEach(g => g.dispose())
+    })
+    keep.forEach(m => group.add(m))
+}
+
 export function buildObjects() {
     const bump = engraving()
     const chrome = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.2, bumpMap: bump, bumpScale: 1.2 })
@@ -54,6 +77,7 @@ export function buildObjects() {
         m.quaternion.setFromUnitVectors(UP, d.normalize())
     }
     const wrap = (inner, marks, rot = [0, 0, 0]) => {
+        merge(inner)
         inner.rotation.set(...rot)
         const outer = new THREE.Group()
         outer.add(inner)

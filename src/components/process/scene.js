@@ -1,7 +1,8 @@
 import * as THREE from 'three'
+import { damp } from '../../utils/damp'
 import { RAMP, drawGlyphAtlas } from '../../utils/glyphs'
 import { buildObjects } from './objects'
-import { BLUR, COMPOSITE, FINAL, VERT } from './shaders'
+import { BLUR, BRIGHT, COMPOSITE, FINAL, VERT } from './shaders'
 
 const lerp = (a, b, t) => a + (b - a) * t
 const ease = v => v * v * (3 - 2 * v)
@@ -33,7 +34,8 @@ function studio(renderer) {
 /**
  * @param canvas  WebGL surface
  * @param hud     2D canvas on top, for the tracking marks
- * @param read    () => { from, to, p }: which two steps are in play, and how far between them
+ * @param read    (dt) => { from, to, p, dir }: which two steps are in play, how far
+ *                between them, and which way to turn
  */
 export async function createProcessScene(canvas, hud, read) {
     const small = window.innerWidth < 768
@@ -57,14 +59,16 @@ export async function createProcessScene(canvas, hud, read) {
     const { items, dispose: disposeObjects } = buildObjects()
     items.forEach(i => { i.outer.visible = false; scene.add(i.outer) })
 
-    const solid = { type: THREE.HalfFloatType, samples: 4 }
+    const solid = { type: THREE.HalfFloatType, samples: small ? 2 : 4, resolveDepthBuffer: false }
     const flat = { depthBuffer: false }
+    const glow = { depthBuffer: false, type: THREE.HalfFloatType }
     const targets = {
         a: new THREE.WebGLRenderTarget(1, 1, solid),
         b: new THREE.WebGLRenderTarget(1, 1, solid),
         mix: new THREE.WebGLRenderTarget(1, 1, flat),
-        g1: new THREE.WebGLRenderTarget(1, 1, flat),
-        g2: new THREE.WebGLRenderTarget(1, 1, flat),
+        g0: new THREE.WebGLRenderTarget(1, 1, glow),
+        g1: new THREE.WebGLRenderTarget(1, 1, glow),
+        g2: new THREE.WebGLRenderTarget(1, 1, glow),
     }
     const pass = (fragmentShader, uniforms) => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader, uniforms, depthTest: false, depthWrite: false, toneMapped: false })
     const composite = pass(COMPOSITE, {
@@ -72,7 +76,8 @@ export async function createProcessScene(canvas, hud, read) {
         uRes: { value: new THREE.Vector2() }, uCell: { value: cell }, uR: { value: 1 }, uRow: { value: 14 * pr },
         uP: { value: 0 }, uSeq: { value: 0 }, uTime: { value: 0 }, uGlitch: { value: 0 }, uSweep: { value: 9 },
     })
-    const blur = pass(BLUR, { uMap: { value: null }, uStep: { value: new THREE.Vector2() }, uCut: { value: 0 } })
+    const bright = pass(BRIGHT, { uMap: { value: targets.mix.texture }, uCut: { value: 0.55 } })
+    const blur = pass(BLUR, { uMap: { value: null }, uStep: { value: new THREE.Vector2() } })
     const final = pass(FINAL, { uMap: { value: targets.mix.texture }, uGlow: { value: targets.g2.texture } })
     const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), composite)
     quad.frustumCulled = false
@@ -95,9 +100,12 @@ export async function createProcessScene(canvas, hud, read) {
         hud.width = Math.round(w * pr)
         hud.height = Math.round(h * pr)
         const size = renderer.getDrawingBufferSize(composite.uniforms.uRes.value)
-        targets.a.setSize(size.x, size.y)
-        targets.b.setSize(size.x, size.y)
+        /* the objects are multisampled, so 1.5x is plenty */
+        const k = Math.min(1, 1.5 / pr)
+        targets.a.setSize(Math.round(size.x * k), Math.round(size.y * k))
+        targets.b.setSize(Math.round(size.x * k), Math.round(size.y * k))
         targets.mix.setSize(size.x, size.y)
+        targets.g0.setSize(size.x >> 2, size.y >> 2)
         targets.g1.setSize(size.x >> 2, size.y >> 2)
         targets.g2.setSize(size.x >> 2, size.y >> 2)
         radius = Math.min(w, h) * SPAN
@@ -165,11 +173,14 @@ export async function createProcessScene(canvas, hud, read) {
     }
 
     const u = composite.uniforms
+    let last = 0
     const frame = (t) => {
         if (!w) return
-        const { from, to, p } = read()
-        pointer.x = lerp(pointer.x, pointer.tx, 0.07)
-        pointer.y = lerp(pointer.y, pointer.ty, 0.07)
+        const dt = Math.min(0.05, Math.max(0, t - last))
+        last = t
+        const { from, to, p, dir = 1 } = read(dt)
+        pointer.x = lerp(pointer.x, pointer.tx, damp(0.07, dt))
+        pointer.y = lerp(pointer.y, pointer.ty, damp(0.07, dt))
 
         /* the outgoing object turns edge-on as the incoming one turns to face you */
         const turn = ease(p)
@@ -184,8 +195,8 @@ export async function createProcessScene(canvas, hud, read) {
             renderer.render(scene, camera)
             item.outer.visible = false
         }
-        if (p < 1) { pose(items[from], turn * Math.PI * 0.95); shoot(items[from], targets.a) }
-        if (p > 0) { pose(items[to], (turn - 1) * Math.PI * 0.95); shoot(items[to], targets.b) }
+        if (p < 1) { pose(items[from], dir * turn * Math.PI * 0.95); shoot(items[from], targets.a) }
+        if (p > 0) { pose(items[to], dir * (turn - 1) * Math.PI * 0.95); shoot(items[to], targets.b) }
 
         const busy = Math.max(0, 1 - Math.abs(p - 0.5) * 2)
         u.uP.value = p
@@ -197,14 +208,12 @@ export async function createProcessScene(canvas, hud, read) {
         u.uSweep.value = 1.35 - (t * 0.32 % 1) * 2.7
 
         draw(composite, targets.mix)
-        const gx = 1.6 / targets.g1.width, gy = 1.6 / targets.g1.height
-        blur.uniforms.uMap.value = targets.mix.texture
-        blur.uniforms.uCut.value = 0.55
-        blur.uniforms.uStep.value.set(gx, 0)
+        draw(bright, targets.g0)
+        blur.uniforms.uMap.value = targets.g0.texture
+        blur.uniforms.uStep.value.set(1 / targets.g1.width, 0)
         draw(blur, targets.g1)
         blur.uniforms.uMap.value = targets.g1.texture
-        blur.uniforms.uCut.value = 0
-        blur.uniforms.uStep.value.set(0, gy)
+        blur.uniforms.uStep.value.set(0, 1 / targets.g1.height)
         draw(blur, targets.g2)
         draw(final, null)
 
@@ -219,7 +228,7 @@ export async function createProcessScene(canvas, hud, read) {
         dispose() {
             disposeObjects()
             Object.values(targets).forEach(x => x.dispose())
-            ;[composite, blur, final].forEach(m => m.dispose())
+            ;[composite, bright, blur, final].forEach(m => m.dispose())
             quad.geometry.dispose()
             atlas.dispose()
             env.dispose()

@@ -22,17 +22,16 @@ ScrollTrigger.config({
     limitCallbacks: true,
     ignoreMobileResize: true,
 })
-import CustomCursor from './components/CustomCursor'
-import Navbar from './components/Navbar'
+import Cursor from './expression/Cursor'
 import Hero from './components/Hero'
 import { useAudioAnalyser } from './hooks/useAudioAnalyser'
 import WhoIAm from './components/WhoIAm'
 import Process from './components/Process'
 import Works from './components/Works'
 import Recognition from './components/Recognition'
-import DrawCircle from './components/DrawCircle'
+import ClaimForm from './components/ClaimForm'
 import LatestLogs from './components/LatestLogs'
-import Guide from './components/Guide'
+import Block from './components/block/Block'
 import LazyFooter from './components/LazyFooter'
 import ScrollProgressBar from './components/ScrollProgressBar'
 import Preloader from './components/Preloader'
@@ -96,20 +95,19 @@ function App() {
             {DesktopFx && (revealing || loaded) && (
                 <Suspense fallback={null}><DesktopFx /></Suspense>
             )}
-            <CustomCursor />
+            <Cursor />
 
             <ScrollProgressBar />
             <IdleOverlay isReady={loaded} />
-            <Guide isReady={loaded} />
+            <Block isReady={loaded} isMuted={isMuted} toggleMute={toggleMute} />
 
             <main id="main-content" className="relative z-10" style={{ backgroundColor: '#0A0A0A' }}>
                 <Hero isLoaded={loaded} audioDataRef={audioDataRef} />
-                <Navbar isLoaded={loaded} isMuted={isMuted} toggleMute={toggleMute} />
                 <WhoIAm isReady={loaded} />
-                <Process />
                 <Works />
                 <Recognition />
-                <DrawCircle />
+                <Process />
+                <ClaimForm />
                 <LatestLogs />
                 <LazyFooter audioDataRef={audioDataRef} />
             </main>

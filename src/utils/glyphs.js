@@ -1,4 +1,4 @@
-/** Dark to bright. Shared by the hero portrait, the contact waves and the circle game. */
+/** Dark to bright. Shared by the hero portrait, the contact waves and the expressions. */
 export const RAMP = ' .:-=+*#%@'
 
 /** One row of glyphs, white on transparent; column n is RAMP[n]. */

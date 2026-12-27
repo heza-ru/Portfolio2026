@@ -12,7 +12,14 @@ uniform int uSeq;
 const vec3 PAPER = vec3(0.941, 0.929, 0.910);
 const vec3 INK = vec3(0.039);
 
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+/* PCG2D: whole numbers in, two even random numbers out. The usual fract(sin())
+   runs out of precision as the page stays open. */
+vec2 hash(vec2 p) {
+    uvec2 v = uvec2(p) * 1664525u + 1013904223u;
+    v.x += v.y * 1664525u; v.y += v.x * 1664525u; v ^= v >> 16u;
+    v.x += v.y * 1664525u; v.y += v.x * 1664525u; v ^= v >> 16u;
+    return vec2(v >> 8u) / 16777216.0;
+}
 
 vec4 tex(int o, vec2 px) {
     vec4 c = o == 0 ? texture2D(uA, px / uRes) : texture2D(uB, px / uRes);
@@ -20,12 +27,13 @@ vec4 tex(int o, vec2 px) {
     x = clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
     return vec4(pow(x, vec3(1.0 / 2.2)), c.a);
 }
-float lum(int o, vec2 px) { vec4 c = tex(o, px); return dot(c.rgb, vec3(0.299, 0.587, 0.114)) * c.a; }
+/* edges come out of the multisampled target already weighted by coverage */
+float lum(int o, vec2 px) { return dot(tex(o, px).rgb, vec3(0.299, 0.587, 0.114)); }
 
 vec3 chrome(int o, vec2 px, float split) {
-    float a = tex(o, px).a;
-    vec3 c = vec3(lum(o, px + vec2(split, 0.0)), lum(o, px), lum(o, px - vec2(split, 0.0)));
-    return mix(INK, max(INK, c * PAPER), max(a, step(0.001, split)));
+    float g = lum(o, px);
+    vec3 c = split < 0.001 ? vec3(g) : vec3(lum(o, px + vec2(split, 0.0)), g, lum(o, px - vec2(split, 0.0)));
+    return max(INK, c * PAPER);
 }
 vec3 glyphs(int o, vec2 px) {
     vec2 mid = (floor(px / uCell) + 0.5) * uCell;
@@ -56,8 +64,8 @@ ivec2 stage(int s) {
     if (s <= 0) return ivec2(0, 0);
     if (s >= 5) return ivec2(1, 0);
     if (uSeq == 0) return s == 1 ? ivec2(0, 1) : s == 2 ? ivec2(0, 2) : s == 3 ? ivec2(1, 3) : ivec2(1, 1);
-    if (uSeq == 1) return s == 1 ? ivec2(0, 2) : s == 2 ? ivec2(0, 3) : s == 3 ? ivec2(1, 1) : ivec2(1, 2);
-    return s == 1 ? ivec2(0, 3) : s == 2 ? ivec2(0, 1) : s == 3 ? ivec2(1, 2) : ivec2(1, 1);
+    if (uSeq == 1) return s == 1 ? ivec2(0, 2) : s == 2 ? ivec2(0, 3) : s == 3 ? ivec2(1, 3) : ivec2(1, 1);
+    return s == 1 ? ivec2(0, 3) : s == 2 ? ivec2(0, 1) : s == 3 ? ivec2(1, 1) : ivec2(1, 2);
 }
 
 void main() {
@@ -70,8 +78,8 @@ void main() {
     ivec2 now = stage(int(floor(k + 0.0001)));
 
     float row = floor(px.y / uRow), beat = floor(uTime * 12.0);
-    float r = hash(vec2(row, beat));
-    float slip = step(0.62, r) * (hash(vec2(row + 9.0, beat)) - 0.5) * uGlitch;
+    vec2 r = hash(vec2(row, beat));
+    float slip = step(0.62, r.x) * (r.y - 0.5) * uGlitch;
     px.x += slip * uR;
 
     int mode = now.y;
@@ -85,20 +93,27 @@ void main() {
     gl_FragColor = vec4(c, 1.0);
 }`
 
+/* Quarter size, reading every pixel, so thin bright lines don't flicker as they move */
+export const BRIGHT = `
+uniform sampler2D uMap;
+uniform float uCut;
+void main() {
+    ivec2 o = ivec2(gl_FragCoord.xy) * 4;
+    vec3 s = vec3(0.0);
+    for (int i = 0; i < 16; i++) s += max(texelFetch(uMap, o + ivec2(i & 3, i >> 2), 0).rgb - uCut, 0.0);
+    gl_FragColor = vec4(s / 16.0, 1.0);
+}`
+
+/* 21-tap gaussian in 11 reads: each pair sits between two texels */
 export const BLUR = `
 varying vec2 vUv;
 uniform sampler2D uMap;
 uniform vec2 uStep;
-uniform float uCut;
 void main() {
-    vec3 s = vec3(0.0);
-    float w = 0.0;
-    for (int i = -6; i <= 6; i++) {
-        float g = exp(-float(i * i) * 0.07);
-        s += max(texture2D(uMap, vUv + uStep * float(i)).rgb - uCut, 0.0) * g;
-        w += g;
-    }
-    gl_FragColor = vec4(s / w, 1.0);
+    vec3 s = texture2D(uMap, vUv).rgb * 0.094605;
+    ${[[1.4795, 0.176856], [3.45229, 0.135048], [5.42537, 0.083108], [7.39887, 0.041215], [9.37296, 0.016471]]
+        .map(([o, w]) => `s += (texture2D(uMap, vUv + uStep * ${o}).rgb + texture2D(uMap, vUv - uStep * ${o}).rgb) * ${w};`).join('\n    ')}
+    gl_FragColor = vec4(s, 1.0);
 }`
 
 export const FINAL = `

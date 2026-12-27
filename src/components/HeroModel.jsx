@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { reportLoad } from '../utils/loadProgress'
+import { damp } from '../utils/damp'
 import { createAsciiPass } from './asciiPass'
 
 const lerp = (a, b, t) => a + (b - a) * t
@@ -158,9 +159,10 @@ export default function HeroModel({ className = '', audioDataRef = null, scrollP
                     const fovRad = camera.fov * (Math.PI / 180)
                     const fitH = 2 * Math.tan(fovRad / 2) * camera.position.z
 
-                    baseScale = (fitH * (IS_MOBILE ? 1.35 : 2.0)) / maxDim
+                    baseScale = (fitH * 2) / maxDim
                     modelGroup.scale.setScalar(baseScale)
-                    modelGroup.position.y -= fitH * (IS_MOBILE ? 0.12 : 0.5)
+                    // phones: the face sits between the two names
+                    modelGroup.position.y -= fitH * (IS_MOBILE ? 0.8 : 0.5)
                     baseY = modelGroup.position.y
 
                     scene.add(modelGroup)
@@ -209,10 +211,10 @@ export default function HeroModel({ className = '', audioDataRef = null, scrollP
             window.addEventListener(lensEvent, onLensMove, { passive: true })
             pushCleanup(() => window.removeEventListener(lensEvent, onLensMove))
 
-            const updateLens = (now) => {
+            const updateLens = (now, delta) => {
                 const open = now < lens.until ? (IS_MOBILE ? 70 : 130) * pixelRatio : 0
-                lens.r = lerp(lens.r, open, 0.09)
-                ascii.lens.set(lerp(ascii.lens.x, lens.x, 0.16), lerp(ascii.lens.y, lens.y, 0.16), lens.r)
+                lens.r = lerp(lens.r, open, damp(0.09, delta))
+                ascii.lens.set(lerp(ascii.lens.x, lens.x, damp(0.16, delta)), lerp(ascii.lens.y, lens.y, damp(0.16, delta)), lens.r)
             }
 
             const syncSize = () => {
@@ -256,9 +258,9 @@ export default function HeroModel({ className = '', audioDataRef = null, scrollP
                 lastTime = now
                 elapsed += delta
 
-                updateLens(now)
-                mouse.x = lerp(mouse.x, target.x, 0.08)
-                mouse.y = lerp(mouse.y, target.y, 0.08)
+                updateLens(now, delta)
+                mouse.x = lerp(mouse.x, target.x, damp(0.08, delta))
+                mouse.y = lerp(mouse.y, target.y, damp(0.08, delta))
 
                 if (IS_MOBILE) {
                     // Gentle bob only — no scroll camera on phones
@@ -266,7 +268,7 @@ export default function HeroModel({ className = '', audioDataRef = null, scrollP
                         applyRestPose()
                         const bobAmp = 0.04 + (smooth.volume * 0.02)
                         const raw = audioDataRef?.current ?? { bass: 0, mid: 0, treble: 0, volume: 0 }
-                        smooth.volume = lerp(smooth.volume, raw.volume, 0.08)
+                        smooth.volume = lerp(smooth.volume, raw.volume, damp(0.08, delta))
                         modelGroup.position.y = baseY + Math.sin(elapsed * 0.6) * bobAmp
                         modelGroup.scale.setScalar(baseScale * (1 + (raw.bass || 0) * 0.03))
                         rimLight.intensity = baseRimIntensity + (raw.treble || 0) * 0.4
@@ -276,21 +278,21 @@ export default function HeroModel({ className = '', audioDataRef = null, scrollP
                 }
 
                 const scrollRaw = scrollProgress ? scrollProgress.get() : 0
-                scrollSmooth = lerp(scrollSmooth, scrollRaw, 0.035)
+                scrollSmooth = lerp(scrollSmooth, scrollRaw, damp(0.035, delta))
                 const s = scrollSmooth
 
                 if (modelGroup) {
                     const raw = audioDataRef?.current ?? { bass: 0, mid: 0, treble: 0, volume: 0 }
 
-                    const b1 = lerp(prev.bass,   raw.bass,   0.015)
-                    const m1 = lerp(prev.mid,    raw.mid,    0.018)
-                    const t1 = lerp(prev.treble, raw.treble, 0.020)
-                    const v1 = lerp(prev.volume, raw.volume, 0.012)
+                    const b1 = lerp(prev.bass,   raw.bass,   damp(0.015, delta))
+                    const m1 = lerp(prev.mid,    raw.mid,    damp(0.018, delta))
+                    const t1 = lerp(prev.treble, raw.treble, damp(0.020, delta))
+                    const v1 = lerp(prev.volume, raw.volume, damp(0.012, delta))
 
-                    smooth.bass   = lerp(smooth.bass,   b1, 0.10)
-                    smooth.mid    = lerp(smooth.mid,    m1, 0.10)
-                    smooth.treble = lerp(smooth.treble, t1, 0.10)
-                    smooth.volume = lerp(smooth.volume, v1, 0.10)
+                    smooth.bass   = lerp(smooth.bass,   b1, damp(0.10, delta))
+                    smooth.mid    = lerp(smooth.mid,    m1, damp(0.10, delta))
+                    smooth.treble = lerp(smooth.treble, t1, damp(0.10, delta))
+                    smooth.volume = lerp(smooth.volume, v1, damp(0.10, delta))
 
                     prev.bass = b1; prev.mid = m1; prev.treble = t1; prev.volume = v1
 
@@ -299,12 +301,12 @@ export default function HeroModel({ className = '', audioDataRef = null, scrollP
                     camera.updateProjectionMatrix()
 
                     const targetX = lerp(0, SCROLL.modelXTo, s)
-                    modelGroup.position.x = lerp(modelGroup.position.x, targetX, 0.04)
+                    modelGroup.position.x = lerp(modelGroup.position.x, targetX, damp(0.04, delta))
                     modelGroup.scale.setScalar(baseScale * (1 + smooth.bass * 0.04))
 
                     const rotYTarget = mouse.x * (0.5 + smooth.mid * 0.1) + lerp(0, SCROLL.rotYOffset, s)
-                    modelGroup.rotation.y = lerp(modelGroup.rotation.y, rotYTarget, 0.06)
-                    modelGroup.rotation.x = lerp(modelGroup.rotation.x, mouse.y * 0.3, 0.06)
+                    modelGroup.rotation.y = lerp(modelGroup.rotation.y, rotYTarget, damp(0.06, delta))
+                    modelGroup.rotation.x = lerp(modelGroup.rotation.x, mouse.y * 0.3, damp(0.06, delta))
 
                     const bobAmp = (0.06 + smooth.volume * 0.03) * (1 - s)
                     modelGroup.position.y = baseY + Math.sin(elapsed * (0.6 + smooth.volume * 0.2)) * bobAmp

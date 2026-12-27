@@ -1,0 +1,138 @@
+/* How the page answers you. The moving parts are in this folder:
+     Cursor.jsx     the cursor and its shapes
+     press.js       give, ring, tap and knock on every press
+     MorphText.jsx  wording that changes through the glyphs
+     burst.js       the ring of glyphs itself
+     spring.js      the spring they all share
+   and the parts CSS can do on its own are below. */
+:root {
+  --spring: linear(0, 0.24 7%, 0.82 16%, 1.12 24%, 1.19 29%, 1.13 37%, 0.98 50%, 0.95 58%, 0.98 70%, 1.01 82%, 1);
+  --cut: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.x-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  width: 0;
+  height: 0;
+  visibility: hidden;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  will-change: transform;
+}
+
+.x-cursor-ink > i {
+  position: absolute;
+  top: -50px;
+  left: -50px;
+  width: 100px;
+  height: 100px;
+  background: #fff;
+}
+
+.x-cursor-word {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: #000;
+  font: 700 1rem/1 'Satoshi', sans-serif;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+/* a word has to stay readable over other words, so here it stops inverting */
+.x-cursor.is-label { mix-blend-mode: normal; }
+.is-label .x-cursor-ink > i { background: #F0EDE8; }
+.is-label .x-cursor-word { opacity: 1; color: #0A0A0A; }
+.is-label.is-dark .x-cursor-ink > i { background: #0A0A0A; }
+.is-label.is-dark .x-cursor-word { color: #F0EDE8; }
+
+@media (hover: none) { .x-cursor { display: none; } }
+
+.x-burst {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9998;
+  display: none;
+  pointer-events: none;
+  mix-blend-mode: difference;
+}
+
+.x-morph {
+  position: relative;
+  display: inline-block;
+  overflow: clip;
+  overflow-clip-margin: 0.2em;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+.x-said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Links open into their own negative along their centre line. On the home page
+   the cursor does this; here it is for keyboards, and for the other pages. */
+.works-link:focus-visible,
+.works-meta a:focus-visible {
+  outline: none;
+  color: #0A0A0A;
+  background: #F0EDE8;
+  box-shadow: 0 0 0 0.2em #F0EDE8;
+}
+
+.sp-nav-back, .sp-nav-link, .sp-footer a, .logs-page h2 a, .logs-page h3 a, .art-prose a:not(.art-anchor) {
+  background: linear-gradient(#F0EDE8, #F0EDE8) 50% 50% / 100% 0 no-repeat;
+  transition: background-size 0.35s var(--cut), color 0.12s ease;
+}
+
+@media (hover: hover) {
+  body :is(.sp-nav-back, .sp-nav-link, .sp-footer a, .logs-page h2 a, .logs-page h3 a, .art-prose a:not(.art-anchor)):hover {
+    background-size: 100% 100%;
+    color: #0A0A0A;
+    opacity: 1;
+    text-decoration-color: transparent;
+  }
+}
+
+/* Rows make room for the one you are on: its neighbours step aside */
+.recog li,
+.home-logs li { transition: translate 0.7s var(--spring); }
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .recog li:has(+ li:hover),
+  .home-logs li:has(+ li:hover) { translate: 0 -8px; }
+  .recog li:hover + li,
+  .home-logs li:hover + li { translate: 0 8px; }
+
+  .recog-name { transition: translate 0.7s var(--spring); }
+  .recog-row:hover .recog-name { translate: 1.2vw 0; }
+
+  /* a print lifts off the pile when you reach for it */
+  .works-photo { transition: scale 0.7s var(--spring); }
+  .works-print:hover .works-photo { scale: 1.012; }
+}
+
+.is-pointed::before { clip-path: inset(0) !important; }
+
+/* Going to another page of the site closes this one on its centre line and
+   opens the next from it. Browsers without this simply navigate. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+
+  ::view-transition { background: #0A0A0A; }
+  ::view-transition-old(root),
+  ::view-transition-new(root) { mix-blend-mode: normal; }
+  ::view-transition-old(root) { animation: x-shut 0.32s cubic-bezier(0.7, 0, 0.84, 0) both; }
+  ::view-transition-new(root) { animation: x-open 0.55s var(--cut) 0.32s both; }
+
+  @keyframes x-shut { to { clip-path: inset(50% 0); } }
+  @keyframes x-open { from { clip-path: inset(50% 0); } }
+}
