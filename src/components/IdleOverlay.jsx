@@ -3,6 +3,7 @@ import gsap from 'gsap'
 
 const WORDS     = ['DESIGNER', 'DISRUPTOR', 'REBEL', 'ENGINEER', 'CONSULTANT']
 const IDLE_MS   = 5000
+const IDLE_MS_MOBILE = 10000    // people hold a phone still while they read
 const IN_EVENTS = ['mousemove', 'touchstart', 'keydown', 'click', 'wheel', 'scroll', 'pointerdown']
 
 const isCoarsePointer = () =>
@@ -136,7 +137,7 @@ export default function IdleOverlay({ isReady = false }) {
             if (!isReadyRef.current) return
             clearTimeout(timerRef.current)
             if (activeRef.current) hide()
-            timerRef.current = setTimeout(show, IDLE_MS)
+            timerRef.current = setTimeout(show, mobile ? IDLE_MS_MOBILE : IDLE_MS)
         }
         resetRef.current = resetTimer
 

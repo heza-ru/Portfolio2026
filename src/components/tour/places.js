@@ -13,6 +13,7 @@ const sticky = (node) => node && getComputedStyle(node).position === 'sticky'
 export function whereIs([id, step]) {
     const vh = window.innerHeight
     if (id === 'contact') return document.documentElement.scrollHeight - vh
+    if (id === 'about' && step) return top(el(id)) + (el(id).offsetHeight - vh) * 0.6     // the letters regrouped
     if (id === 'process' && step !== undefined) {
         const root = el('process')
         if (sticky(root.querySelector('.process-stage'))) return top(root) + (root.offsetHeight - vh) * step / 3

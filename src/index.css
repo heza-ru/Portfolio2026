@@ -455,34 +455,109 @@
     color: #F0EDE8;
   }
 
-  /* Section 2 — full-width role rows.
+  /* The three words, then the job title. A tall track with a stage that sticks.
      Must sit above the sticky hero so the black card covers it on scroll. */
-  .wia-roles {
+  .roles {
     position: relative;
     z-index: 2;
-    width: 100%;
-    height: 100svh;
+    height: 215vh;
     background-color: #0A0A0A;
+  }
+
+  .roles-stage {
+    --size: min(13.5vw, 13.5rem, 27vh);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     overflow: hidden;
-  }
-
-  .wia-role-row {
-    position: relative;
-    width: 100%;
-    padding: 0 2vw;
     font-family: 'Clash Display', sans-serif;
-    font-size: clamp(2.5rem, 13.5vw, 13.5rem);
+    font-size: var(--size);
     font-weight: 700;
     letter-spacing: -0.03em;
     line-height: 0.95;
-    text-align: center;
+    white-space: nowrap;
     color: #F0EDE8;
-    background-color: #0A0A0A;   /* masks rows stacking behind each other */
-    will-change: transform;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* How much of a letter is finished: the least of what the scroll says (--set),
+     what the regrouping says (--back) and what the pointer says (--held). */
+  @property --held { syntax: '<number>'; inherits: true; initial-value: 1; }
+
+  .role-letter {
+    --done: min(var(--set, 1), var(--back, 1), var(--held));
+    position: relative;
+    display: inline-block;
+    transform-origin: 0 0;
+    transition: --held 0.5s var(--cut) 0.7s;      /* lingers, so a sweep leaves a trail */
+  }
+  .role-letter:hover { --held: 0; transition: --held 0.18s ease-out; }
+
+  .role-letter b {
+    display: block;
+    font-weight: inherit;
+    clip-path: inset(-10% calc(100% - var(--done) * 112%) -10% -5%);
+  }
+
+  .role-raw {
+    position: absolute;
+    left: 0;
+    pointer-events: none;
+    clip-path: inset(-20% -20% -20% calc(var(--done) * 140% - 20%));
+  }
+  .role-raw.is-typed {
+    top: 1.4925em;                                /* the top of the capitals, in its own small ems */
+    font: 400 0.08375em/1 'IBM Plex Mono', monospace;
+    letter-spacing: 0;
+    white-space: pre;
+  }
+  .role-raw.is-asked { inset: 0; text-align: center; }
+  .role-raw.is-drawn {
+    top: 0.795em;                                 /* the baseline */
+    width: 1em;
+    height: 1em;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 6;
+    clip-path: inset(-100% -20% -20% calc(var(--done) * 140% - 20%));
+  }
+  .is-drawn .is-handle { stroke-width: 3; opacity: 0.6; }
+  .is-drawn .is-control { stroke-width: 20; stroke-linecap: round; }
+  .is-drawn .is-anchor { stroke-width: 24; stroke-linecap: square; }
+
+  .role-title {
+    position: absolute;
+    visibility: hidden;
+    display: flex;
+    gap: 0.22em;
+    font-size: min(11vw, 30vh);
+  }
+  .role-title span { display: block; }
+  .role-title i { display: inline-block; font-style: normal; }
+
+  @media (max-aspect-ratio: 1/1) {
+    .roles-stage { --size: min(13.2vw, 13.5rem); }
+    .role-title { flex-direction: column; align-items: center; gap: 0; font-size: 16.6vw; }
+  }
+
+  @media (max-width: 767px) {
+    .roles { height: 190vh; }
+    .is-drawn { stroke-width: 12; }
+    .is-drawn .is-handle { stroke-width: 7; }
+    .is-drawn .is-control { stroke-width: 34; }
+    .is-drawn .is-anchor { stroke-width: 40; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .roles { height: 100vh; height: 100svh; }
+    .role-letter, .role-letter:hover { transition: none; }
   }
 
   /* ── Custom Cursor ── */
@@ -1299,32 +1374,17 @@
     /* Eliminate any stray default margins that could create pixel gaps
        between GSAP-pinned sections and their neighbours.              */
     .wia-about,
-    .wia-roles,
     .wia-container,
     .works-section {
       margin-top: 0;
       margin-bottom: 0;
     }
 
-    /* No gap before wia-roles on mobile — it must cover the sticky hero flush */
+    /* No gap before the roles on mobile — it must cover the sticky hero flush */
     .wia-container {
       padding-top: 0;
       z-index: 2;
       isolation: isolate;
-    }
-
-    /* Keep the black cover card above the sticky hero for the entire scroll */
-    .wia-roles {
-      height: auto;
-      /* dvh matches the hero's own h-[100dvh] — both units grow together
-         when Chrome hides its URL bar, so wia-roles always fully covers
-         the hero behind it. Using svh left a (lvh - svh) gap at the bottom
-         through which the sticky hero model was visible.                  */
-      min-height: 100dvh;
-      z-index: 2;
-      background-color: #0A0A0A;
-      -webkit-backface-visibility: hidden;
-      backface-visibility: hidden;
     }
 
     #hero,
@@ -1342,13 +1402,6 @@
     .wia-eyebrow {
       font-size: clamp(2.2rem, 9vw, 3.6rem);
       letter-spacing: 0.02em;
-    }
-
-    .wia-role-row {
-      /* as large as CONSULTANT can be and still fit the screen */
-      font-size: min(13.4vw, 6.5rem);
-      padding: 0 2vw;
-      letter-spacing: -0.02em;
     }
 
     /* Bio paragraph: no clip-reveal on mobile (bright layer is empty).
@@ -1373,11 +1426,6 @@
       margin-bottom: 2.75rem;
     }
 
-    .wia-role-row {
-      width: 100%;
-      text-align: center;
-      transform-origin: center center;
-    }
   }
 
   /* ── Footer ──────────────────────────────────────────────────────────── */

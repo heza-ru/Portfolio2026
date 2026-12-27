@@ -2,6 +2,7 @@ import { useEffect, useRef, lazy, Suspense } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { BIO } from '../data/site'
+import Roles from './Roles'
 
 /* Must agree with WhoIAmTextCanvas (which only renders on hover-capable
    devices): on a touch tablet ≥768px the desktop clip-reveal would hide the
@@ -35,8 +36,8 @@ export default function WhoIAm({ isReady = true }) {
 
     useEffect(() => {
         /* Hold ScrollTrigger until the preloader unlocks scroll at y=0.
-           Creating pins mid-intro (while WebViews still report odd scroll
-           offsets) left users landed on ENGINEER/DESIGNER/CONSULTANT. */
+           Measuring mid-intro (while WebViews still report odd scroll
+           offsets) left users landed below the hero. */
         if (!isReady) return
 
         window.scrollTo(0, 0)
@@ -74,85 +75,14 @@ export default function WhoIAm({ isReady = true }) {
 
         const ctx = gsap.context(() => {
 
-            const rolesEl = document.querySelector('.wia-roles')
-            const rows    = document.querySelectorAll('.wia-role-row')
-
-            if (!rolesEl || !rows.length) return
-
-            /* Reduced motion: the words stand still and the bio is simply there */
+            /* Reduced motion: the bio is simply there */
             if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
                 gsap.set(dimEl, { clipPath: 'none', visibility: 'visible', color: '#F0EDE8' })
                 gsap.set(brightEl, { display: 'none' })
                 return
             }
 
-            /* ── 1. Role rows — slide in from alternating sides ─────────────── */
-            gsap.set(rows[0], { x: '110%' })
-            gsap.set(rows[1], { x: '-110%' })
-            gsap.set(rows[2], { x: '110%' })
-
-            ScrollTrigger.create({
-                trigger: rolesEl,
-                start:   'top bottom',
-                end:     'top top',
-                // Mobile: scrub:true tracks the finger 1:1 — lagged scrub (0.35)
-                // fights momentum scrolling and reads as jitter.
-                scrub:   IS_MOBILE ? true : 1,
-                onUpdate(self) {
-                    const p = Math.min(1, Math.max(0, self.progress))
-                    gsap.set(rows[0], { x: `${ 110 - p * 110}%` })
-                    gsap.set(rows[1], { x: `${-110 + p * 110}%` })
-                    gsap.set(rows[2], { x: `${ 110 - p * 110}%` })
-                },
-            })
-
-            /* ── 2. Role rows — pin + outer exit + DESIGNER scale & fade ────────
-               Shorter scroll distance on mobile so the cover → about handoff
-               feels as brisk as desktop.                                     */
-            ScrollTrigger.create({
-                trigger:             rolesEl,
-                start:               'top top',
-                end:                 () => `+=${Math.round((window.visualViewport?.height || window.innerHeight) * (IS_MOBILE ? 0.7 : 1.2))}`,
-                pin:                 true,
-                // fixed pins coexist better with the sticky hero on iOS;
-                // transform pins fight native momentum and feel jittery.
-                pinType:             'fixed',
-                scrub:               IS_MOBILE ? true : 0.4,
-                pinSpacing:          true,
-                anticipatePin:       IS_MOBILE ? 0 : 1,
-                fastScrollEnd:       !IS_MOBILE,
-                invalidateOnRefresh: true,
-                onUpdate(self) {
-                    const progress = Math.min(1, Math.max(0, self.progress))
-                    if (progress <= 0.5) {
-                        const p   = progress / 0.5
-                        const cvh = window.innerHeight
-                        gsap.set(rows[0], { y:  p * cvh * 1.2, scale: 1, opacity: 1, x: 0 })
-                        gsap.set(rows[2], { y: -p * cvh * 1.2, scale: 1, opacity: 1, x: 0 })
-                        gsap.set(rows[1], { scale: 1, opacity: 1, x: 0, y: 0 })
-                    } else {
-                        const cvh = window.innerHeight
-                        gsap.set(rows[0], { y:  cvh * 1.2, x: 0 })
-                        gsap.set(rows[2], { y: -cvh * 1.2, x: 0 })
-
-                        const p        = (progress - 0.5) / 0.5
-                        const minScale = window.innerWidth <= 768 ? 0.22 : 0.1
-                        const scale    = 1 - p * (1 - minScale)
-                        const opacity  = 1 - p
-                        rows.forEach(row => gsap.set(row, { scale, opacity }))
-                    }
-                },
-                onLeave() {
-                    // Ensure rows are fully cleared once the pin releases so
-                    // they never ghost over the About / Works sections.
-                    rows.forEach(row => gsap.set(row, { opacity: 0, pointerEvents: 'none' }))
-                },
-                onEnterBack() {
-                    rows.forEach(row => gsap.set(row, { pointerEvents: 'auto' }))
-                },
-            })
-
-            /* ── 3. Clip-path text reveal ────────────────────────────────────────
+            /* ── 1. Clip-path text reveal ────────────────────────────────────────
                Desktop: dim base + bright canvas layer reveal on scroll.
                Mobile: WhoIAmTextCanvas is disabled, so the bright layer is empty —
                running the same clip would hide the only paragraph and leave a
@@ -192,7 +122,7 @@ export default function WhoIAm({ isReady = true }) {
                 }
             }
 
-            /* ── 4. Parallax — eyebrow only, and only on desktop ────────────────
+            /* ── 2. Parallax — eyebrow only, and only on desktop ────────────────
                On mobile the y: 200 → -250 on textWrapEl shifts it below the
                natural DOM position, which creates a visible gap between sections.
                Eyebrow parallax is safe (no effect on clip-path position).       */
@@ -235,7 +165,7 @@ export default function WhoIAm({ isReady = true }) {
                 )
             }
 
-            // Force recalculation after all triggers + pin spacer are in the DOM
+            // Force recalculation after all triggers are in the DOM
             ScrollTrigger.refresh()
 
         }, containerRef)
@@ -243,7 +173,7 @@ export default function WhoIAm({ isReady = true }) {
         let refreshTimer
         if (IS_MOBILE) {
             // Mobile address-bar / late layout: refresh once more after paint
-            // so pin start aligns with the sticky hero cover seam.
+            // so the triggers line up with the sticky hero cover seam.
             requestAnimationFrame(() => {
                 window.scrollTo(0, 0)
                 ScrollTrigger.refresh()
@@ -265,15 +195,9 @@ export default function WhoIAm({ isReady = true }) {
     return (
         <div ref={containerRef} className="wia-container" style={{ backgroundColor: '#0A0A0A' }}>
 
-            {/* ── Section 1: Roles reveal ───────────────────────────────────── */}
-            {/* the anchor sits here, not on the padded container, so links land on the finished words */}
-            <section id="about" className="wia-roles">
-                <div className="wia-role-row">ENGINEER</div>
-                <div className="wia-role-row">DESIGNER</div>
-                <div className="wia-role-row">CONSULTANT</div>
-            </section>
+            <Roles isReady={isReady} />
 
-            {/* ── Section 2: Who I Am ──────────────────────────────────────── */}
+            {/* ── Who I Am ──────────────────────────────────────── */}
             <section className="wia-about">
                 <h2 className="wia-eyebrow">
                     <span>Who</span>{' '}

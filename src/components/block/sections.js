@@ -13,7 +13,7 @@ export const SECTIONS = [
     ] },
     { id: 'about', name: 'Who I am', lines: [
         { text: 'Engineer, designer, consultant', key: [1, 0, 0, 0] },
-        { text: 'Often in the same meeting', key: [0, 1, 0, 0] },
+        { text: 'Together they spell my job', key: [0, 1, 0, 0] },
         { text: 'I can show you around', key: [0, 0, 1, 0] },
     ] },
     { id: 'works', name: 'Works', stage: '.works-stage', parts: '.works-index button', part: '.works-item', lines: [

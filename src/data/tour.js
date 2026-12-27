@@ -18,7 +18,8 @@ export const CUES = {
     'ask':             { say: ['I’m Mohammad. Let me show you around.', 'What brings you here?'] },
 
     'portrait': { at: ['hero'], show: 'lens', say: ['So, this is me. Made of letters.', 'But look underneath, and there’s a real face.'] },
-    'about':    { at: ['about'], say: ['By day I’m a Sales Engineer at Whatfix, in Bengaluru.', 'Which means I’m all three of these, often in the same meeting.'] },
+    'about':    { at: ['about'], say: ['I’m part engineer, part designer, part consultant.', 'Often all three in the same meeting.'] },
+    'title':    { at: ['about', 1], say: ['Put them together, and you get a Sales Engineer.', 'That’s my job, at Whatfix, in Bengaluru.'] },
 
     'listen': { at: ['process', 0], say: ['Here’s how I work. First, I listen.', 'Usually the real question isn’t the first one.'] },
     'map':    { at: ['process', 1], say: ['Then I map it. What connects to what,', 'and what can stay exactly as it is.'] },
@@ -43,9 +44,9 @@ export const CUES = {
 }
 
 export const ROUTES = [
-    { label: 'I’m hiring', cues: ['portrait', 'about', 'peregrination', 'tuneminal', 'recognition', 'listen', 'map', 'demo', 'prove', 'end'] },
+    { label: 'I’m hiring', cues: ['portrait', 'about', 'title', 'peregrination', 'tuneminal', 'recognition', 'listen', 'map', 'demo', 'prove', 'end'] },
     { label: 'I have a problem to solve', cues: ['portrait', 'listen', 'map', 'demo', 'prove', 'privasea', 'recognition', 'end'] },
-    { label: 'Just curious', cues: ['portrait', 'about', 'peregrination', 'gitgrill', 'netstalgia', 'tuneminal', 'claim', 'logs', 'end'] },
+    { label: 'Just curious', cues: ['portrait', 'about', 'title', 'peregrination', 'gitgrill', 'netstalgia', 'tuneminal', 'claim', 'logs', 'end'] },
 ]
 
 export const greeting = (hour) =>
