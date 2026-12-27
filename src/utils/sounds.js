@@ -11,7 +11,8 @@ const held = new Map()
 export const soundUrl = (url) => held.get(url) ?? url
 
 async function hold(url, onPart) {
-    const res = await fetch(url)
+    /* the greeting, the scripts and the portrait go first */
+    const res = await fetch(url, { priority: 'low' })
     if (!res.ok) throw new Error(`${res.status} ${url}`)
     const size = Number(res.headers.get('content-length'))
     const parts = []

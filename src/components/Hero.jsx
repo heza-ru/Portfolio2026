@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, lazy, Suspense } from 'react'
+import React, { useRef, lazy, Suspense } from 'react'
 import { useScroll, useTransform, motion } from 'framer-motion'
 import { reportLoad } from '../utils/loadProgress'
 import { ROLE } from '../data/site'
@@ -25,27 +25,15 @@ function ItalicAName({ children, className = '' }) {
     )
 }
 
-/* Binary-search font size so el fills targetWidth on one line */
-function fitToWidth(el, targetWidth) {
-    const prev = el.style.whiteSpace
-    el.style.whiteSpace = 'nowrap'
-    let lo = 10, hi = 400
-    for (let i = 0; i < 22; i++) {
-        const mid = (lo + hi) / 2
-        el.style.fontSize = `${mid}px`
-        el.scrollWidth <= targetWidth ? (lo = mid) : (hi = mid)
-    }
-    el.style.whiteSpace = prev
-    return lo
-}
+/* On phones each name fills 88% of the width; these sizes are what that takes. */
+const FIRST = 'text-[20.2vw] md:text-[clamp(2.6rem,13vw,14rem)]'
+const LAST = 'text-[37vw] md:text-[clamp(2.6rem,13vw,14rem)]'
 
 export default function Hero({ isLoaded, audioDataRef }) {
     // scrollWrapper is 200vh tall — gives scroll distance while the inner
     // section is pinned. useScroll tracks this wrapper so scrollYProgress
     // goes 0→1 over the full 100vh of "extra" scroll room.
     const scrollWrapper = useRef(null)
-    const mohammadRef   = useRef(null)
-    const haiderRef     = useRef(null)
 
     const { scrollYProgress } = useScroll({
         target: scrollWrapper,
@@ -55,47 +43,6 @@ export default function Hero({ isLoaded, audioDataRef }) {
     const yTextBack  = useTransform(scrollYProgress, [0, 0.6], ['0%', '12%'])
     const yTextFront = useTransform(scrollYProgress, [0, 0.6], ['0%', '-8%'])
     const textOpacity = useTransform(scrollYProgress, [0, 0.35, 0.6], [1, 0.4, 0])
-
-    /* ── Mobile-only: fit each name to fill the viewport width ── */
-    useEffect(() => {
-        let cancelled = false
-
-        function sizeNames() {
-            const isMobile = window.innerWidth < 768
-            const m = mohammadRef.current
-            const h = haiderRef.current
-            if (!m || !h) return
-
-            if (isMobile) {
-                const vw = Math.min(window.innerWidth, window.visualViewport?.width || window.innerWidth) * 0.88
-                const apply = () => {
-                    if (cancelled) return
-                    fitToWidth(m, vw)
-                    fitToWidth(h, vw)
-                }
-                // Don't hang forever if fonts.ready never resolves in WebViews
-                const fonts = document.fonts?.ready
-                if (fonts) {
-                    Promise.race([
-                        fonts.catch(() => {}),
-                        new Promise((r) => setTimeout(r, 800)),
-                    ]).then(apply)
-                } else {
-                    apply()
-                }
-            } else {
-                m.style.fontSize = ''
-                h.style.fontSize = ''
-            }
-        }
-
-        sizeNames()
-        window.addEventListener('resize', sizeNames, { passive: true })
-        return () => {
-            cancelled = true
-            window.removeEventListener('resize', sizeNames)
-        }
-    }, [])
 
     return (
         <>
@@ -112,8 +59,7 @@ export default function Hero({ isLoaded, audioDataRef }) {
                             initial={{ x: '-40%', opacity: 0 }}
                             animate={isLoaded ? { x: '0%', opacity: 1 } : {}}
                             transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
-                            ref={mohammadRef}
-                            className="text-[clamp(2.6rem,13vw,14rem)] leading-[0.9] text-white select-none"
+                            className={`${FIRST} leading-[0.9] text-white select-none`}
                         >
                             <ItalicAName>Mohammad</ItalicAName>
                             {/* One h1 for the full name; the visible "Haider" below is a separate layer */}
@@ -152,8 +98,7 @@ export default function Hero({ isLoaded, audioDataRef }) {
                             initial={{ x: '40%', opacity: 0 }}
                             animate={isLoaded ? { x: '0%', opacity: 1 } : {}}
                             transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1], delay: 0.3 }}
-                            ref={haiderRef}
-                            className="text-[clamp(2.6rem,13vw,14rem)] leading-[0.9] text-white select-none text-right"
+                            className={`${LAST} leading-[0.9] text-white select-none text-right`}
                         >
                             <ItalicAName>Haider</ItalicAName>
                         </motion.div>

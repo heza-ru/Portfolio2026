@@ -183,7 +183,7 @@
     </script>
 
     <!-- Hero 3D — start download early (meshopt-compressed GLB) -->
-    <link rel="preload" href="/HeroModel4.glb" as="fetch" crossorigin="anonymous" />
+    <link rel="preload" href="/HeroModel4.glb" as="fetch" crossorigin="anonymous" fetchpriority="low" />
 
     <!-- Self-hosted fonts (see src/fonts.css) — preload the ones needed for first paint -->
     <link rel="preload" href="/fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin />
@@ -191,10 +191,94 @@
 
     <!-- Prerendered copy (scripts/prerender.mjs) is for no-JS readers; with JS the preloader and app take over -->
     <script>document.documentElement.classList.add('js')</script>
-    <style>.js .prerender { display: none }</style>
+    <style>
+        .js .prerender, html:not(.js) .intro { display: none }
+
+        /* The intro is part of the page, so the greeting shows before any script has
+           arrived. src/components/Preloader.jsx runs the bar and lifts it. The font
+           is Instrument Serif with only the letters used here. */
+        @font-face {
+            font-family: 'Intro Serif';
+            src: url(data:font/woff2;base64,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) format('woff2');
+        }
+        .pl-preloader, .pl-split-overlay {
+            position: fixed;
+            inset: 0;
+            min-height: 100%;
+            min-height: 100dvh;
+            background: #fff;
+            color: #0A0A0A;
+        }
+        .pl-preloader { z-index: 9999 }
+        .pl-split-overlay { z-index: 9998 }
+        /* two halves; the clipping is what makes the words rise out of nothing */
+        .pl-half {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .pl-top { top: 0 }
+        .pl-bottom { bottom: 0 }
+        .pl-text {
+            width: 100%;
+            margin: 0;
+            font: 400 16.5vw/0.9 'Intro Serif', 'Times New Roman', Times, serif;
+            text-align: center;
+            white-space: nowrap;
+        }
+        /* both lines fill 94% of the width */
+        .pl-im-text { font-size: min(80.5vw, 1200px); transform: translateY(20%) }
+        .pl-preloader .pl-text { animation: pl-rise 1.3s cubic-bezier(.8, 0, .3, 1) 0.15s backwards }
+        .pl-preloader .pl-im-text { animation-delay: 0.38s }
+        @keyframes pl-rise { from { transform: translateY(140%) } }
+        /* the seam it splits along doubles as the load bar */
+        .pl-cut-line {
+            position: fixed;
+            top: 50%;
+            left: 0;
+            z-index: 10000;
+            width: 100%;
+            height: 3px;
+            margin-top: -1.5px;
+            background: #0A0A0A;
+            transform: scaleX(0);
+            transform-origin: left center;
+            will-change: transform, opacity;
+        }
+        .pl-counter {
+            position: fixed;
+            right: 3vw;
+            bottom: calc(50% + 0.6rem);
+            z-index: 10000;
+            color: #0A0A0A;
+            font: 0.72rem/1 'IBM Plex Mono', monospace;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.14em;
+            pointer-events: none;
+        }
+    </style>
+    <!-- have the greeting's font ready for the very first paint -->
+    <script>document.fonts?.load("1em 'Intro Serif'")</script>
 </head>
 
 <body>
+    <div id="intro" class="intro" aria-hidden="true">
+        <div class="pl-preloader">
+            <div class="pl-half pl-top"><p class="pl-text">Nice to meet you</p></div>
+            <div class="pl-half pl-bottom"><p class="pl-text pl-im-text">I'm</p></div>
+        </div>
+        <div class="pl-split-overlay">
+            <div class="pl-half pl-top"><p class="pl-text">Nice to meet you</p></div>
+            <div class="pl-half pl-bottom"><p class="pl-text pl-im-text">I'm</p></div>
+        </div>
+        <div class="pl-cut-line"></div>
+        <div class="pl-counter">000</div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
 </body>

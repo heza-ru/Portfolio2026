@@ -31,6 +31,22 @@ try {
     await vite.close()
 }
 
+/* The home page carries its own styles, so nothing has to arrive before it can
+   paint. The switched-off link is never fetched: it tells Vite's loader that the
+   sheet is already here, or a lazy chunk would add it again, in the wrong order. */
+{
+    const path = resolve(root, 'dist/index.html')
+    let inlined = 0
+    const page = readFileSync(path, 'utf8').replace(/<link rel="stylesheet"[^>]*href="(\/assets\/[^"]+)"[^>]*>/g, (_, href) => {
+        const css = readFileSync(resolve(root, `dist${href}`), 'utf8')
+        if (/<\/style|url\((?!["']?(\/|https:|data:|#))/i.test(css)) throw new Error(`${href} cannot be inlined`)
+        inlined++
+        return `<style>${css}</style><link rel="stylesheet" href="${href}" disabled>`
+    })
+    if (!inlined) throw new Error('index.html: no stylesheet found')
+    writeFileSync(path, page)
+}
+
 /** Share card for articles that have no hero.avif yet: the title on the site's background. */
 function titleCard(title) {
     const lines = ['']

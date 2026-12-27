@@ -1,6 +1,7 @@
 # Cloudflare Workers / Pages — response headers
 # Applied to every request unless a more specific rule overrides it.
-# CSP: the sha256 is the inline script in index.html; `npm test` prints the new hash if it changes.
+# CSP: each sha256 is an inline script in index.html; `npm test` prints the new hash if it changes.
+# The beacon is Cloudflare Web Analytics, which Cloudflare adds to the page itself.
 # Loading images from a new host? Add it to img-src.
 
 /*
@@ -10,7 +11,7 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Cross-Origin-Opener-Policy: same-origin
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Du+OJKJSbdUgz5nrHeWWINvez6XKDDU/tyj/5c2uvwo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://images.unsplash.com https://opengraph.githubassets.com https://raw.githubusercontent.com; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Du+OJKJSbdUgz5nrHeWWINvez6XKDDU/tyj/5c2uvwo=' 'sha256-BYlWJrjhs0LexNL9WO1ncC8R3dl/Ew75SgopycoapkY=' https://static.cloudflareinsights.com/beacon.min.js/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://images.unsplash.com https://opengraph.githubassets.com https://raw.githubusercontent.com; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 
 # Hashed JS/CSS bundles from Vite — safe to cache for one year
 /assets/*
