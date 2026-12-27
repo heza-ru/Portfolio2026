@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import MorphText from '../expression/MorphText'
 import { calm } from '../expression/spring'
+import { hush, speak, touring } from '../utils/siteVoice'
 
 /* Every label twice: as the system says it, and as a person would.
    `right` is the option that gets you paid. */
@@ -21,6 +22,8 @@ const ERRORS = [
     'Error F5 703: too many F5 702 errors.',
     'Contact your administrator. They are on leave.',
 ]
+/* the words are here and in data/tour.js, where they are recorded from */
+const DEAD_CUE = { 0: 'form-held', 2: 'form-parked' }
 const DEAD = { 0: 'Held. Nobody knows where.', 2: 'Parked, next to the others from 2011.' }
 
 const FRESH = { mode: 'alone', at: 0, picks: [], misses: 0, said: 'Ready. Fields marked with nothing are mandatory.', alone: null, helped: null }
@@ -47,8 +50,12 @@ export default function ClaimForm() {
         if (off) window.scrollBy({ top: off, behavior: calm() ? 'auto' : 'smooth' })
     }, [mode, at, help, done])
 
+    useEffect(() => hush, [])
+
     const finish = (next) => {
         setS({ ...s, ...next, mode: 'done' })
+        /* on the tour, the tour has the last word */
+        speak(touring() ? null : next.helped ? 'claim-helped' : 'claim-alone')
         window.dispatchEvent(new CustomEvent('claim-done', { detail: { helped: Boolean(next.helped) } }))
     }
 
@@ -57,15 +64,23 @@ export default function ClaimForm() {
         const now = picks.slice()
         now[row] = k
         if (help) {
-            if (k !== ROWS[row].right) return setS({ ...s, said: ROWS[row].nudge })
+            if (k !== ROWS[row].right) {
+                speak(`form-nudge-${row}`)
+                return setS({ ...s, said: ROWS[row].nudge })
+            }
             if (row === ACTION) return finish({ picks: now, helped: count(since(startRef.current), 'second') })
+            speak(`form-yes-${row}`)
             return setS({ ...s, picks: now, at: row + 1, said: ['Good.', 'Lovely.', 'Nearly there.'][row] })
         }
         startRef.current ||= performance.now()
-        if (row !== ACTION) return setS({ ...s, picks: now })
+        if (row !== ACTION) {
+            speak(null)
+            return setS({ ...s, picks: now })
+        }
         if (ROWS.every((r, i) => now[i] === r.right)) {
             return finish({ alone: `${count(since(startRef.current), 'second')}, ${count(misses, 'dead end')}` })
         }
+        speak(DEAD_CUE[k] ?? `form-error-${Math.min(misses, ERRORS.length - 1)}`)
         setS({ ...s, misses: misses + 1, said: DEAD[k] ?? ERRORS[Math.min(misses, ERRORS.length - 1)] })
         if (!calm()) formRef.current.animate({ translate: ['0', '-9px', '7px', '-4px', '0'] }, { duration: 320, easing: 'ease-out' })
     }
@@ -74,9 +89,10 @@ export default function ClaimForm() {
         touched.current = true
         const tried = alone ?? (startRef.current ? `Gave up after ${count(since(startRef.current), 'second')}, ${count(misses, 'dead end')}` : 'Didn’t even try. Wise.')
         startRef.current = performance.now()
+        speak('form-help')
         setS({ ...FRESH, mode: 'help', alone: tried, said: 'I’m here now. One thing at a time.' })
     }
-    const again = () => { startRef.current = 0; setS(FRESH) }
+    const again = () => { speak('claim-again', { caption: true }); startRef.current = 0; setS(FRESH) }
 
     return (
         <section id="play" className="play">

@@ -8,6 +8,8 @@
 const tasks = {
     fonts: { weight: 1, value: 0 },   // webfonts used above the fold
     hero:  { weight: 5, value: 0 },   // three.js chunk + GLB + first rendered frame
+    voice: { weight: 2, value: 0 },   // every spoken line (utils/sounds.js)
+    music: { weight: 2, value: 0 },   // the ambience
 }
 
 const listeners = new Set()

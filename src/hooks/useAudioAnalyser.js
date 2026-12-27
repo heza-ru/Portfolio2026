@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
+import { soundUrl } from '../utils/sounds'
 
 /**
- * Defers the ambience download until the first user gesture.
- * Creating `new Audio(src)` previously kicked off a multi‑MB network fetch
- * on every page load even while muted — catastrophic on mobile.
+ * The ambience is fetched during the intro (utils/sounds.js) and played from
+ * memory; the player itself is only made on the first user gesture.
  *
  * After first interaction: AudioContext + analyser are wired, then unmuted.
  * dataRef is updated every animation frame with no React re-renders.
@@ -46,7 +46,7 @@ export function useAudioAnalyser(audioSrc) {
             if (setupPromise.current) return setupPromise.current
 
             setupPromise.current = (async () => {
-                const audio = new Audio(audioSrc)
+                const audio = new Audio(soundUrl(audioSrc))
                 audio.loop   = true
                 audio.volume = 0.45
                 audio.muted  = true

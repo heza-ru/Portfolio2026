@@ -43,6 +43,7 @@ export default function Block({ isReady, isMuted, toggleMute }) {
     const [open, setOpen] = useState(false)
     const [peek, setPeek] = useState(null)          // name of where an arrow leads
     const [paid, setPaid] = useState(false)          // the claim just went through
+    const [aside, setAside] = useState(null)        // what I am saying, when it is written nowhere else
     const [tour, setTour] = useState(null)
     const boxRef = useRef(null), rowRef = useRef(null), menuRef = useRef(null), eyeRef = useRef(null)
     const live = useRef({})
@@ -259,7 +260,13 @@ export default function Block({ isReady, isMuted, toggleMute }) {
         }
     }, [isReady])
 
-    useEffect(() => { live.current.wake?.() }, [open, small, view, peek])
+    useEffect(() => { live.current.wake?.() }, [open, small, view, peek, aside])
+
+    useEffect(() => {
+        const onAside = (e) => setAside(e.detail)
+        window.addEventListener('aside', onAside)
+        return () => window.removeEventListener('aside', onAside)
+    }, [])
 
     const go = useCallback((i) => {
         const y = topOf(SECTIONS[clamp(i, 0, SECTIONS.length - 1)].id)
@@ -381,7 +388,7 @@ export default function Block({ isReady, isMuted, toggleMute }) {
                     {arrow(-1, '‹', 'Previous')}
                     <button type="button" className="block-now" onClick={() => setOpen(true)} aria-label={`${name}. Open menu`}>
                         <span className="block-name"><MorphText still>{name}</MorphText></span>
-                        <span className="block-line"><MorphText still>{view.line}</MorphText></span>
+                        <span className="block-line"><MorphText still>{aside ?? view.line}</MorphText></span>
                     </button>
                     {arrow(1, '›', 'Next')}
                     <span key={offer ? offer.label ?? 'email' : 'tour'} className="block-offer">

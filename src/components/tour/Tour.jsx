@@ -138,7 +138,6 @@ export default function Tour({ origin, onClose }) {
         kit.current.voice.stop()
         /* the screen is covered, so go to the first stop before it opens */
         jump(whereIs(CUES[r.cues[0]].at))
-        r.cues.forEach(id => kit.current.voice.preload(id))
         setLine({ id: null, word: -1 })
         setRoute(r)
         setAt(0)
@@ -282,7 +281,7 @@ export default function Tour({ origin, onClose }) {
         return () => { ro.disconnect(); document.documentElement.style.removeProperty('--tour-h') }
     }, [route])
 
-    const again = () => { lenisRef.current?.stop(); setPaused(false); setRoute(null); setLine({ id: 'ask', word: 99 }); setScene('ask') }
+    const again = () => { lenisRef.current?.stop(); setPaused(false); setRoute(null); setScene('ask'); say('ask-again') }
 
     return (
         <>

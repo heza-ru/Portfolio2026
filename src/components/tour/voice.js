@@ -1,11 +1,12 @@
 import { CUES, spoken } from '../../data/tour'
 import timings from '../../data/tourVoice.json'
+import { lineUrl, soundUrl } from '../../utils/sounds'
 
 /* Reads a cue out loud when it has been recorded (npm run voice), and keeps the
    same pace silently when it has not, so captions work either way. The recording
    is the clock: nothing here ever pushes it. */
 const PACE = 0.34           // seconds a word, when nobody is speaking
-const src = (id) => `/tour/${id}.mp3?v=${timings[id].v}`
+const src = (id) => soundUrl(lineUrl(id))
 const muted = () => document.documentElement.dataset.sound === 'off'
 
 export const words = (id) => CUES[id].say.join(' ').split(/\s+/)
@@ -27,17 +28,24 @@ function recorded(id) {
     return { starts: n === m ? rec.words : words(id).map((_, i) => rec.words[Math.floor(i * m / n)]), length: rec.length }
 }
 
+/* the one voice that is talking, if any: two of me at once would be too many */
+let speaker = null
+export const isTalking = () => Boolean(speaker)
+
 export function createVoice() {
     const audio = new Audio()
     audio.preload = 'auto'
     let raf = 0, now = null
+    const me = {}
 
     const stop = () => {
         cancelAnimationFrame(raf)
         audio.pause()
         now?.done(false)
         now = null
+        if (speaker === me) speaker = null
     }
+    me.stop = stop
 
     return {
         /** Phones only allow sound that starts inside a tap, so touch the player there. */
@@ -47,10 +55,11 @@ export function createVoice() {
             audio.muted = true
             audio.play().then(() => { if (!now) audio.pause() }, () => {})
         },
-        preload(id) { if (timings[id]) fetch(src(id)).catch(() => {}) },
         /** Resolves true at the end of the line, false if it was cut short. */
         say(id, onWord) {
             stop()
+            speaker?.stop()
+            speaker = me
             return new Promise((resolve) => {
                 let live = Boolean(timings[id])
                 let { starts, length } = live ? recorded(id) : pace(id)
@@ -78,6 +87,7 @@ export function createVoice() {
                     if (live ? audio.ended || clock >= length + 0.4 : clock >= length) {
                         cancelAnimationFrame(raf)
                         now = null
+                        if (speaker === me) speaker = null
                         resolve(true)
                     }
                 }

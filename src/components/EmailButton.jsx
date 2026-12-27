@@ -14,6 +14,7 @@ export default function EmailButton({ className, children = 'Email', ...rest }) 
     const onClick = () => {
         navigator.clipboard?.writeText(address()).then(() => {
             setCopied(true)
+            window.dispatchEvent(new Event('email-copied'))
             clearTimeout(timer.current)
             timer.current = setTimeout(() => setCopied(false), 2500)
         }, () => {})

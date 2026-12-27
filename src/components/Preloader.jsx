@@ -3,10 +3,14 @@ import gsap from 'gsap'
 import { CustomEase } from 'gsap/CustomEase'
 import { getLoadProgress, reportLoad, subscribeLoad } from '../utils/loadProgress'
 
-/* How long the intro will wait for real assets before lifting anyway.
-   On a very slow connection the hero model simply fades in afterwards. */
-const ASSET_TIMEOUT_MS = 9000
-/* Absolute ceiling — never leave anyone on a white screen. */
+/* The intro waits for everything as long as it keeps arriving. Only when nothing
+   at all has come in for this long does it lift anyway; what is missing then
+   simply turns up afterwards. */
+const STALL_MS = 9000
+/* …and never longer than this in total, however slow the connection. */
+const LONGEST_WAIT_MS = 45000
+/* If the lift itself gets stuck this long after the last sign of life, cut to
+   the page — never leave anyone on a white screen. */
 const HARD_FAILSAFE_MS = 14000
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -107,7 +111,8 @@ export default function Preloader({ onComplete, onReveal }) {
         /* ── Real progress → cut line + counter ──────────────────────────
            The line that later splits the screen doubles as the load bar:
            its scaleX is the fraction of real work finished (fonts, the
-           three.js chunk, the GLB download, the first rendered frame). */
+           three.js chunk, the GLB download, the first rendered frame, the
+           voice lines and the music). */
         const bar = { v: 0 }
         const target = () => (forced ? 1 : getLoadProgress())
 
@@ -174,19 +179,28 @@ export default function Preloader({ onComplete, onReveal }) {
                 )
         }
 
-        const unsubscribe = subscribeLoad(chaseBar)
+        let stallTimer, failsafe
+        const giveUpWaiting = () => {
+            forced = true
+            chaseBar()
+        }
+        /* every bit of progress buys more time */
+        const alive = () => {
+            if (forced || completed || cancelled) return
+            clearTimeout(stallTimer)
+            clearTimeout(failsafe)
+            stallTimer = setTimeout(giveUpWaiting, STALL_MS)
+            failsafe = setTimeout(cutToPage, HARD_FAILSAFE_MS)
+        }
+        const longest = setTimeout(giveUpWaiting, LONGEST_WAIT_MS)
+        const unsubscribe = subscribeLoad(() => { alive(); chaseBar() })
 
         /* Fonts are part of "everything": resolve when the faces in use have
            loaded. Bounded, because fonts.ready can hang in in-app WebViews. */
         fontsReadyOrTimeout(3000).then(() => reportLoad('fonts', 1))
 
-        const assetTimeout = setTimeout(() => {
-            forced = true
-            chaseBar()
-        }, ASSET_TIMEOUT_MS)
-
         /* Hard failsafe — never leave users stuck on a blank white screen. */
-        const failsafe = setTimeout(() => {
+        function cutToPage() {
             if (cancelled || completed) return
             introTl?.kill()
             outroTl?.kill()
@@ -197,11 +211,13 @@ export default function Preloader({ onComplete, onReveal }) {
             })
             onRevealRef.current?.()
             finish()
-        }, HARD_FAILSAFE_MS)
+        }
+        alive()
 
         function cleanupListeners() {
             unsubscribe()
-            clearTimeout(assetTimeout)
+            clearTimeout(stallTimer)
+            clearTimeout(longest)
             if (hiddenDriver) {
                 clearInterval(hiddenDriver)
                 hiddenDriver = null

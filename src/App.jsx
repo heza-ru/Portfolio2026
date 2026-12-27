@@ -25,6 +25,8 @@ ScrollTrigger.config({
 import Cursor from './expression/Cursor'
 import Hero from './components/Hero'
 import { useAudioAnalyser } from './hooks/useAudioAnalyser'
+import { MUSIC, loadSounds } from './utils/sounds'
+import { installAsides } from './utils/asides'
 import WhoIAm from './components/WhoIAm'
 import Process from './components/Process'
 import Works from './components/Works'
@@ -36,6 +38,9 @@ import LazyFooter from './components/LazyFooter'
 import ScrollProgressBar from './components/ScrollProgressBar'
 import Preloader from './components/Preloader'
 import IdleOverlay from './components/IdleOverlay'
+
+/* The intro waits for the voice and the music, so they start with everything else. */
+loadSounds()
 
 /* Detected once at module load — avoids re-checking on every render. */
 const IS_MOBILE = typeof window !== 'undefined' && (
@@ -61,7 +66,7 @@ function App() {
     const [loaded, setLoaded] = useState(false)
     const [revealing, setRevealing] = useState(false)
     const handleReveal = useCallback(() => setRevealing(true), [])
-    const { dataRef: audioDataRef, isMuted, toggleMute } = useAudioAnalyser('/ambience.mp3')
+    const { dataRef: audioDataRef, isMuted, toggleMute } = useAudioAnalyser(MUSIC)
 
     /* Stable — inline arrow recreated every mute-state render and used to
        restart the Preloader effect (broke WebView intro + left users mid-page). */
@@ -88,6 +93,8 @@ function App() {
             clearTimeout(hard)
         }
     }, [loaded])
+
+    useEffect(() => (loaded ? installAsides() : undefined), [loaded])
 
     const page = (
         <div className="min-h-screen text-[#F0EDE8] bg-[#0A0A0A] font-body relative">
