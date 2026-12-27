@@ -1,32 +1,38 @@
 import { useEffect, useRef, useState } from 'react'
 import { soundUrl } from '../utils/sounds'
 
+const LEVEL = 0.45, UNDER_VOICE = 0.1
+
+/* A browser lets sound start only inside a gesture it accepts, and which events
+   count differs: a mouse press does, a finger landing does not (it may be the
+   start of a scroll), lifting it after a tap does. So every one of these is a
+   chance to start, and one that fails costs nothing. */
+const CHANCES = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']
+
 /**
  * The ambience is fetched during the intro (utils/sounds.js) and played from
  * memory; the player itself is only made on the first user gesture.
  *
- * After first interaction: AudioContext + analyser are wired, then unmuted.
+ * It is on unless the visitor switches it off. isMuted says what can be heard,
+ * so it only turns false once the browser has really let the sound start.
  * dataRef is updated every animation frame with no React re-renders.
  */
 export function useAudioAnalyser(audioSrc) {
-    const dataRef        = useRef({ bass: 0, mid: 0, treble: 0, volume: 0 })
-    const audioRef       = useRef(null)
-    const ctxRef         = useRef(null)
-    const analyserRef    = useRef(null)
-    const dataArrayRef   = useRef(null)
-    const rafRef         = useRef(null)
-    const setupDone      = useRef(false)
-    const setupPromise   = useRef(null)
-    const ensureSetupRef = useRef(null)
+    const dataRef   = useRef({ bass: 0, mid: 0, treble: 0, volume: 0 })
+    const playerRef = useRef(null)      // { audio, ctx, gain, analyser, bins }
+    const startRef  = useRef(null)
+    const wantedRef = useRef(true)
+    const levelRef  = useRef(LEVEL)
 
     const [isMuted, setIsMuted] = useState(true)
 
     useEffect(() => {
+        let raf = 0
         const tick = () => {
-            rafRef.current = requestAnimationFrame(tick)
-            if (!analyserRef.current || !dataArrayRef.current) return
-            analyserRef.current.getByteFrequencyData(dataArrayRef.current)
-            const d = dataArrayRef.current
+            raf = requestAnimationFrame(tick)
+            if (!playerRef.current) return
+            const { analyser, bins: d } = playerRef.current
+            analyser.getByteFrequencyData(d)
             const avg = (lo, hi) => {
                 let s = 0
                 for (let i = lo; i <= hi; i++) s += d[i]
@@ -41,57 +47,49 @@ export function useAudioAnalyser(audioSrc) {
         }
         tick()
 
-        const ensureSetup = async () => {
-            if (setupDone.current) return
-            if (setupPromise.current) return setupPromise.current
-
-            setupPromise.current = (async () => {
-                const audio = new Audio(soundUrl(audioSrc))
-                audio.loop   = true
-                audio.volume = 0.45
-                audio.muted  = true
-                audioRef.current = audio
-
-                const ctx = new (window.AudioContext || window.webkitAudioContext)()
-                ctxRef.current = ctx
-
-                const source   = ctx.createMediaElementSource(audio)
-                const analyser = ctx.createAnalyser()
-                analyser.fftSize = 256
-                analyser.smoothingTimeConstant = 0.78
-                source.connect(analyser)
-                analyser.connect(ctx.destination)
-                analyserRef.current  = analyser
-                dataArrayRef.current = new Uint8Array(analyser.frequencyBinCount)
-
-                if (ctx.state === 'suspended') await ctx.resume()
-                await audio.play().catch(() => {})
-
-                setupDone.current = true
-            })()
-
-            return setupPromise.current
+        const build = () => {
+            const audio = new Audio(soundUrl(audioSrc))
+            audio.loop = true
+            const ctx = new (window.AudioContext || window.webkitAudioContext)()
+            /* the level is set here because iPhones ignore audio.volume */
+            const gain = ctx.createGain()
+            gain.gain.value = levelRef.current
+            const analyser = ctx.createAnalyser()
+            analyser.fftSize = 256
+            analyser.smoothingTimeConstant = 0.78
+            ctx.createMediaElementSource(audio).connect(gain).connect(analyser).connect(ctx.destination)
+            return { audio, ctx, gain, analyser, bins: new Uint8Array(analyser.frequencyBinCount) }
         }
 
-        ensureSetupRef.current = ensureSetup
-
-        const autoUnmute = async () => {
-            await ensureSetup()
-            const audio = audioRef.current
-            if (!audio) return
-            audio.muted = false
-            setIsMuted(false)
+        /* Call inside a gesture. Nothing may wait for an earlier try: outside a
+           gesture, resume() can stay unanswered for good. */
+        const start = () => {
+            const player = playerRef.current ??= build()
+            const { audio, ctx } = player
+            Promise.all([ctx.state === 'running' || ctx.resume(), audio.paused && audio.play()]).then(() => {
+                if (playerRef.current !== player) return
+                if (wantedRef.current) setIsMuted(false)
+                else audio.pause()
+            }, () => {})
         }
+        startRef.current = start
 
-        const EVENTS = ['click', 'keydown', 'touchstart', 'pointerdown']
-        EVENTS.forEach(e => window.addEventListener(e, autoUnmute, { once: true, passive: true }))
+        /* also brings it back after a call or a locked screen has stopped it */
+        const onChance = () => {
+            const player = playerRef.current
+            if (!wantedRef.current || navigator.userActivation?.isActive === false) return
+            if (player && player.ctx.state === 'running' && !player.audio.paused) return
+            start()
+        }
+        CHANCES.forEach(e => window.addEventListener(e, onChance, { passive: true }))
 
         return () => {
-            cancelAnimationFrame(rafRef.current)
-            audioRef.current?.pause()
-            ctxRef.current?.close()
-            EVENTS.forEach(e => window.removeEventListener(e, autoUnmute))
-            ensureSetupRef.current = null
+            cancelAnimationFrame(raf)
+            CHANCES.forEach(e => window.removeEventListener(e, onChance))
+            playerRef.current?.audio.pause()
+            playerRef.current?.ctx.close()
+            playerRef.current = null
+            startRef.current = null
         }
     }, [audioSrc])
 
@@ -100,34 +98,20 @@ export function useAudioAnalyser(audioSrc) {
 
     /* step back while the tour is talking */
     useEffect(() => {
-        let raf = 0
         const onDuck = (e) => {
-            cancelAnimationFrame(raf)
-            const to = e.detail ? 0.1 : 0.45
-            const ease = () => {
-                const audio = audioRef.current
-                if (audio) audio.volume += (to - audio.volume) * 0.06
-                if (!audio || Math.abs(to - audio.volume) > 0.005) raf = requestAnimationFrame(ease)
-            }
-            ease()
+            levelRef.current = e.detail ? UNDER_VOICE : LEVEL
+            const player = playerRef.current
+            player?.gain.gain.setTargetAtTime(levelRef.current, player.ctx.currentTime, 0.27)
         }
         window.addEventListener('duck', onDuck)
-        return () => { cancelAnimationFrame(raf); window.removeEventListener('duck', onDuck) }
+        return () => window.removeEventListener('duck', onDuck)
     }, [])
 
-    const toggleMute = async () => {
-        if (ensureSetupRef.current) await ensureSetupRef.current()
-        const audio = audioRef.current
-        if (!audio) return
-
-        if (isMuted) {
-            if (ctxRef.current?.state === 'suspended') await ctxRef.current.resume()
-            if (audio.paused) await audio.play().catch(() => {})
-            audio.muted = false
-            setIsMuted(false)
-        } else {
-            audio.muted = true
-            audio.pause()
+    const toggleMute = () => {
+        wantedRef.current = isMuted
+        if (isMuted) startRef.current?.()
+        else {
+            playerRef.current?.audio.pause()
             setIsMuted(true)
         }
     }

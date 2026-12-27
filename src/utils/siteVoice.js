@@ -8,7 +8,15 @@ export const touring = () => root().classList.contains('is-touring')
 const tell = (type, detail) => window.dispatchEvent(new CustomEvent(type, { detail }))
 const wait = (ms) => new Promise(r => setTimeout(r, ms))
 
-let voice = null, turn = 0, ducked = false
+let voice = null, turn = 0, ducked = false, heard = false
+
+/** Phones only let a player talk later if it was touched inside a tap, and some
+    lines come outside one (coming back to the tab). Call on the first tap. */
+export function primeVoice() {
+    if (voice) return
+    voice = createVoice()
+    voice.unlock('form-help')
+}
 
 export function hush() {
     turn++
@@ -24,9 +32,9 @@ export function hush() {
  * patient: the sound is just being switched on, so give it a moment.
  */
 export async function speak(id, { caption = false, patient = false } = {}) {
-    const opening = !voice
-    voice ??= createVoice()
-    if (opening) voice.unlock(id ?? 'form-help')
+    const opening = !heard
+    heard = true
+    primeVoice()
     hush()
     if (!id) return
     const now = turn

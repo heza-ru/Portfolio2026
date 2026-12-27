@@ -1,6 +1,6 @@
 import { WORKS } from '../data/site'
 import { isTalking } from '../components/tour/voice'
-import { speak, touring } from './siteVoice'
+import { primeVoice, speak, touring } from './siteVoice'
 
 /* Small remarks on what a visitor does. Only for things done on purpose (a
    press, a throw, coming back), never for scrolling or hovering. Doing it again
@@ -37,6 +37,7 @@ export function installAsides() {
 
     /* on the way down, so the menu and sound buttons still say what they were */
     const onClick = (e) => {
+        if (e.isTrusted) primeVoice()
         const on = (sel) => e.target.closest?.(sel)
         /* the tour is still closing: let it finish first */
         if (on('.tour-leave')) return void setTimeout(() => say('tour-leave'), 250)
