@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync, statSync } from 'node:fs'
-import { CUES, ROUTES, plain, spoken } from '../src/data/tour.js'
+import { CUES, ROUTES, TAKES, spoken } from '../src/data/tour.js'
 import { PROCESS, WORKS } from '../src/data/site.js'
 import { wordStarts } from './tour-voice.mjs'
 
@@ -15,10 +15,11 @@ test('directions are left out of the word timings', () => {
     assert.deepEqual(wordStarts({ characters: [...text], character_start_times_seconds: at }), [0.9, 1.2, 2.8])
 })
 
-test('every cue is performed word for word, so captions stay in step', () => {
+test('every cue is in one take, word for word, with no directions of its own', () => {
+    assert.deepEqual(Object.values(TAKES).flatMap(t => t.cues).sort(), Object.keys(CUES).sort())
     for (const [id, cue] of Object.entries(CUES)) {
-        assert.equal(count(plain(cue)), count(cue.say.join(' ')), id)
-        assert.ok(!/\]\s*$/.test(spoken(cue)), `${id} ends on a direction`)
+        assert.equal(count(spoken(cue)), count(cue.say.join(' ')), id)
+        assert.doesNotMatch(spoken(cue), /\[/, id)
     }
 })
 

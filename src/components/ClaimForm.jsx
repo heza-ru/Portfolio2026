@@ -6,13 +6,13 @@ import { hush, speak, touring } from '../utils/siteVoice'
 /* Every label twice: as the system says it, and as a person would.
    `right` is the option that gets you paid. */
 const ROWS = [
-    { code: 'Claim class', ask: 'What did you take?', right: 1, nudge: 'You took a taxi, remember?',
+    { code: 'Claim class', ask: 'What did you take?', right: 1, nudge: 'It was a taxi, remember?',
         options: [['ZT-01', 'Flight'], ['ZT-04', 'Taxi'], ['ZT-19', 'Hotel']] },
-    { code: 'Cost object (WBS)', ask: 'Who was it for?', right: 0, nudge: 'You went to see a customer.',
+    { code: 'Cost object (WBS)', ask: 'Who was it for?', right: 0, nudge: 'Think back. You were seeing a customer.',
         options: [['K-7110', 'Customer'], ['K-7101', 'My team'], ['K-7011', 'Myself']] },
-    { code: 'Tax ind.', ask: 'Got the receipt?', right: 0, nudge: 'You do. It’s in your pocket.',
+    { code: 'Tax ind.', ask: 'Got the receipt?', right: 0, nudge: 'You do have it. Check your pocket.',
         options: [['V0', 'Yes'], ['V7', 'No'], ['VX', 'Ate it']] },
-    { code: 'Doc. action', ask: 'All done?', right: 1, nudge: 'So close. Send it.',
+    { code: 'Doc. action', ask: 'All done?', right: 1, nudge: 'You’re so close. Just send it.',
         options: [['Hold', 'Wait'], ['Post', 'Send it'], ['Park', 'Give up']] },
 ]
 const ACTION = ROWS.length - 1
@@ -70,7 +70,7 @@ export default function ClaimForm() {
             }
             if (row === ACTION) return finish({ picks: now, helped: count(since(startRef.current), 'second') })
             speak(`form-yes-${row}`)
-            return setS({ ...s, picks: now, at: row + 1, said: ['Good.', 'Lovely.', 'Nearly there.'][row] })
+            return setS({ ...s, picks: now, at: row + 1, said: ['Yep, that’s the one.', 'Good, keep going.', 'Nice. Last one.'][row] })
         }
         startRef.current ||= performance.now()
         if (row !== ACTION) {
@@ -90,7 +90,7 @@ export default function ClaimForm() {
         const tried = alone ?? (startRef.current ? `Gave up after ${count(since(startRef.current), 'second')}, ${count(misses, 'dead end')}` : 'Didn’t even try. Wise.')
         startRef.current = performance.now()
         speak('form-help')
-        setS({ ...FRESH, mode: 'help', alone: tried, said: 'I’m here now. One thing at a time.' })
+        setS({ ...FRESH, mode: 'help', alone: tried, said: 'Okay, I’m here. One thing at a time.' })
     }
     const again = () => { speak('claim-again', { caption: true }); startRef.current = 0; setS(FRESH) }
 

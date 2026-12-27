@@ -1,124 +1,129 @@
-/* The guided tour: what I say, and what the page does while I say it.
+/* Everything I say on this site, and what the page does while I say it.
 
-   Edit the lines freely. Each string is one caption; a cue's lines are read as
-   one take. After changing any wording, run `npm run voice` to re-record just
-   the cues that changed (see scripts/tour-voice.mjs).
+   How it is written
+     - Talk to one person. If you would not say it across a table, cut it.
+     - One idea a stop, and the odd, true detail before the explanation.
+     - Break a long thought into short ones. Nobody opens with a clause.
+     - Each stop hands over to the next.
+     - Only things that happened. The numbers come from the projects' own logs.
+     - One thread: by day I make software less annoying, by night I make it
+       worse on purpose. The form is the day job, the end is the invitation.
+     - Remarks answer what was just done, tell you something, and stop.
+
+   How it is recorded
+     Lines that belong together are one take (TAKES, below), so the voice does
+     not change between them. After changing any wording run `npm run voice`; it
+     records the takes that changed again (see scripts/tour-voice.mjs).
 
      at    [section, step?]  where the page should be
-     say   the lines
-     voice the same words as a performance, for Eleven v4: [tags] direct the
-           delivery of what follows and are never spoken or shown, … is a
-           pause, CAPITALS lean on a word. Respell here if it mispronounces
-           something, but keep the number of words the same as in say
+     say   the lines; each string is one caption
+     voice optional: the same words respelled for the speech model, if it
+           mispronounces something. Keep the number of words the same
      show  what moves: 'lens' = the light over the portrait, 'rows' = one
            recognition row per line, 'claim' = waits for the visitor to get the form through */
 export const CUES = {
-    'hello-morning':   { say: ['Good morning.'],
-        voice: '[warmly] Good morning.' },
-    'hello-afternoon': { say: ['Good afternoon.'],
-        voice: '[warmly] Good afternoon.' },
-    'hello-evening':   { say: ['Good evening.'],
-        voice: '[warmly] Good evening.' },
-    'hello-late':      { say: ['You’re up late. Me too.'],
-        voice: '[softly] You’re up late… [chuckles] Me too.' },
-    'ask':             { say: ['I’m Mohammad. Let me show you around.', 'What brings you here?'],
-        voice: '[friendly] I’m Mohammad. Let me show you around. [curious] What brings you here?' },
+    'hello-morning':   { say: ['Good morning. Nice timing.'] },
+    'hello-afternoon': { say: ['Good afternoon. Nice timing.'] },
+    'hello-evening':   { say: ['Good evening. Come on in.'] },
+    'hello-late':      { say: ['Still up? Yeah, same here.'] },
+    'ask':             { say: ['I’m Mohammad. I can show you around, if you like.', 'So, what brings you here?'] },
+    'ask-again':       { say: ['Okay, where to next?'] },
+    'tour-leave':      { say: ['No problem. I’ll be down here if you need me.'] },
 
-    'portrait': { at: ['hero'], show: 'lens', say: ['So, this is me. Made of letters.', 'But look underneath, and there’s a real face.'],
-        voice: '[casual] So, this is me. Made of letters. [intrigued] But look underneath… and there’s a real face.' },
-    'about':    { at: ['about'], say: ['I’m part engineer, part designer, part consultant.', 'Often all three in the same meeting.'],
-        voice: '[conversational] I’m part engineer, part designer, part consultant. [amused] Often all three in the same meeting.' },
-    'title':    { at: ['about', 1], say: ['Put them together, and you get a Sales Engineer.', 'That’s my job, at Whatfix, in Bengaluru.'],
-        voice: '[conversational] Put them together, and you get a Sales Engineer. [proudly] That’s my job, at Whatfix, in Bengaluru.' },
+    'portrait': { at: ['hero'], show: 'lens', say: ['So this is me, made entirely of letters.', 'Follow the light, though. There’s a real face under it.'] },
+    'about':    { at: ['about'], say: ['By day, I make software less annoying.', 'By night, I make it worse. On purpose.'] },
+    'title':    { at: ['about', 1], say: ['Engineer, designer, consultant. Now borrow a few letters.', 'That’s my actual job. Sales Engineer, at Whatfix.'] },
 
-    'listen': { at: ['process', 0], say: ['Here’s how I work. First, I listen.', 'Usually the real question isn’t the first one.'],
-        voice: '[calm] Here’s how I work. First, I listen. [thoughtful] Usually the real question isn’t the first one.' },
-    'map':    { at: ['process', 1], say: ['Then I map it. What connects to what,', 'and what can stay exactly as it is.'],
-        voice: '[thoughtful] Then I map it. What connects to what, [calm, settled] and what can stay EXACTLY as it is.' },
-    'demo':   { at: ['process', 2], say: ['Then I build you a demo.', 'Your work on the screen, not a generic one.'],
-        voice: '[upbeat] Then I build you a demo. YOUR work on the screen, not a generic one.' },
-    'prove':  { at: ['process', 3], say: ['And then I prove it, in your own environment,', 'against what you asked for.'],
-        voice: '[confident] And then I prove it, in your own environment, against what you asked for.' },
+    'listen': { at: ['process', 0], say: ['So, how do I work? I start by listening.', 'The first question is almost never the real one.'] },
+    'map':    { at: ['process', 1], say: ['So we find the real one. Then I draw it all out.', 'What connects to what, and what you get to keep.'] },
+    'demo':   { at: ['process', 2], say: ['Then I build you a demo. It’s your work on the screen,', 'so you don’t have to imagine it.'] },
+    'prove':  { at: ['process', 3], say: ['And then we try it for real, in your own setup.', 'Does it do what you asked for? That’s the test.'] },
 
-    'peregrination': { at: ['works', 0], say: ['I make things too. This is a Renaissance painting', 'you can walk around inside.'],
-        voice: '[enthusiastic] I make things too. [in awe] This is a Renaissance painting you can walk around inside.' },
-    'privasea':      { at: ['works', 1], say: ['This one finds your personal data on broker sites,', 'and works on getting it removed.'],
-        voice: '[serious] This one finds your personal data on broker sites, [reassuring] and works on getting it removed.' },
-    'gitgrill':      { at: ['works', 3], say: ['This is a duck that roasts your GitHub profile.', 'Commit by commit.'],
-        voice: '[amused] This is a duck that roasts your GitHub profile. [mischievously] Commit… by commit.' },
-    'netstalgia':    { at: ['works', 4], say: ['This one loads like dial-up. On purpose.'],
-        voice: '[nostalgic] This one loads like dial-up. [deadpan] On purpose.' },
-    'tuneminal':     { at: ['works', 5], say: ['And this is karaoke, in a terminal.', 'The scoring is very forgiving.'],
-        voice: '[excited] And this is karaoke, in a terminal. [playfully] The scoring is VERY forgiving.' },
+    'peregrination': { at: ['works', 0], say: ['This one’s a painting you can walk into.', 'Raphael never showed us Plato from behind. Here, you can go and look.'] },
+    'privasea':      { at: ['works', 1], say: ['There are companies selling your home address.', 'This finds them, and starts getting you taken off the list.'] },
+    'gitgrill':      { at: ['works', 3], say: ['This is a duck. It reads your GitHub profile,', 'and then it tells you what it thinks.'] },
+    'netstalgia':    { at: ['works', 4], say: ['The loading screen on this one is fake.', 'I made it slow on purpose, and it won a prize.'] },
+    'tuneminal':     { at: ['works', 5], say: ['This is karaoke, in a terminal. Sing nothing at all,', 'and you’ll probably still score over ninety.'] },
 
-    'recognition': { at: ['recognition'], show: 'rows', say: ['GitHub gave two of my projects a prize.', 'And at Whatfix, I’ve been Best Sales Engineer for North America.'],
-        voice: '[pleased] GitHub gave two of my projects a prize. [proudly] And at Whatfix, I’ve been Best Sales Engineer for North America.' },
+    'recognition': { at: ['recognition'], show: 'rows', say: ['Two of my odd little projects won prizes from GitHub.', 'And at work, I’ve been Best Sales Engineer for North America.'] },
+    'logs':        { at: ['logs'], say: ['I write, too. It’s mostly about AI,', 'and the strange ways it goes wrong.'] },
+    'end':         { at: ['contact'], say: ['And that’s me. Is there some software driving you mad?', 'My email’s right there. Tell me about it.'] },
 
-    'claim':        { at: ['play'], show: 'claim', say: ['Right, your turn. Try to claim a taxi on this form.', 'When it gets annoying, press the button.'],
-        voice: '[playfully] Right, your turn. Try to claim a taxi on this form. [knowingly] When it gets annoying, press the button.' },
-    'claim-helped': { say: ['See? Same form. That’s what I do all day.'],
-        voice: '[delighted] See? Same form. [warmly] That’s what I do all day.' },
-    'claim-alone':  { say: ['You did that without help? I’m impressed.'],
-        voice: '[surprised] You did that without help? [impressed] I’m impressed.' },
-    'claim-skip':   { say: ['No? Fair enough. Nobody likes forms.'],
-        voice: '[amused] No? Fair enough. [chuckles] Nobody likes forms.' },
+    'claim':        { at: ['play'], show: 'claim', say: ['Okay, your turn. You took a taxi, and you’d like your money back.', 'When you’ve had enough, press Help me.'] },
+    'claim-helped': { say: ['Same form. It just started making sense.', 'That’s the day job.'] },
+    'claim-alone':  { say: ['Wait, you did that without any help?', 'You’re going to put me out of a job.'] },
+    'claim-skip':   { say: ['Not in the mood? That’s fair.', 'Nobody gets up in the morning for a form.'] },
+    'claim-again':  { say: ['Again? You must really like forms.'] },
 
-    'logs': { at: ['logs'], say: ['I also write. Mostly about AI,', 'and the odd ways things break.'],
-        voice: '[conversational] I also write. Mostly about AI, [amused] and the odd ways things break.' },
-    'end':  { at: ['contact'], say: ['And that’s the tour. Thanks for walking with me.', 'My email’s right here, if you want to talk.'],
-        voice: '[warmly] And that’s the tour. Thanks for walking with me. [inviting] My email’s right here, if you want to talk.' },
+    /* What the taxi form says when it is pressed. The same words are on screen,
+       in components/ClaimForm.jsx. First the system, then me. */
+    'form-error-0': { say: ['Error F5 702: entry invalid.'], voice: 'Error F5 seven-oh-two: entry invalid.' },
+    'form-error-1': { say: ['Error F5 702: still invalid. See error F5 702.'], voice: 'Error F5 seven-oh-two: still invalid. See error F5 seven-oh-two.' },
+    'form-error-2': { say: ['Error F5 703: too many F5 702 errors.'], voice: 'Error F5 seven-oh-three: too many F5 seven-oh-two errors.' },
+    'form-error-3': { say: ['Contact your administrator. They are on leave.'] },
+    'form-held':    { say: ['Held. Nobody knows where.'] },
+    'form-parked':  { say: ['Parked, next to the others from 2011.'] },
+
+    'form-help':    { say: ['Okay, I’m here. One thing at a time.'] },
+    'form-nudge-0': { say: ['It was a taxi, remember?'] },
+    'form-yes-0':   { say: ['Yep, that’s the one.'] },
+    'form-nudge-1': { say: ['Think back. You were seeing a customer.'] },
+    'form-yes-1':   { say: ['Good, keep going.'] },
+    'form-nudge-2': { say: ['You do have it. Check your pocket.'] },
+    'form-yes-2':   { say: ['Nice. Last one.'] },
+    'form-nudge-3': { say: ['You’re so close. Just send it.'] },
+
+    /* Remarks, for when something is pressed, thrown or come back to. Which ones
+       repeat, and how soon, is in utils/asides.js. The block shows the words meanwhile: keep them short. */
+    'work-peregrination': { say: ['Find Plato, then walk behind him.'] },
+    'work-privasea':      { say: ['It all stays on your own machine.'] },
+    'work-disactivity':   { say: ['I’m not playing. It just says I am.'] },
+    'work-gitgrill':      { say: ['Fair warning, the duck is honest.'] },
+    'work-netstalgia':    { say: ['It’s not broken. It’s just 1997.'] },
+    'work-tuneminal':     { say: ['It can’t hear you. Sing anyway.'] },
+
+    'step-0': { say: ['So, tell me what’s going wrong.'] },
+    'step-1': { say: ['Right, let’s sketch it out.'] },
+    'step-2': { say: ['Here, have a look at this.'] },
+    'step-3': { say: ['And now, you try and break it.'] },
+
+    'sound-on': { say: ['There we go. Hello.'] },
+    'menu':     { say: ['So, where do you want to go?'] },
+    'poke-0':   { say: ['Careful, that’s my face.'] },
+    'poke-1':   { say: ['Yep, still my face.'] },
+    'poke-2':   { say: ['You know, there’s more further down.'] },
+    'throw-0':  { say: ['Oh, nice throw.'] },
+    'throw-1':  { say: ['Great. Now I get to stack them again.'] },
+    'throw-2':  { say: ['It’s fine. I’ll tidy up later.'] },
+    'poke-3':   { say: ['You’re really committed to this.'] },
+    'poke-4':   { say: ['Okay, I felt that one.'] },
+    'throw-3':  { say: ['That one had it coming.'] },
+    'throw-4':  { say: ['They were fine where they were.'] },
+    'back':     { say: ['Oh, you’re back. I kept your place.'] },
+    'email':    { say: ['Okay, it’s copied. Talk soon.'] },
 }
 
-/* What the taxi form says when it is pressed (components/ClaimForm.jsx). Same
-   format, one line each. The form at its worst is flat; the help is me. */
-Object.assign(CUES, {
-    'form-error-0': { say: ['Error F5 702: entry invalid.'], voice: '[flat, bored voice] Error F5 seven-oh-two: entry invalid.' },
-    'form-error-1': { say: ['Error F5 702: still invalid. See error F5 702.'], voice: '[flat, bored voice] Error F5 seven-oh-two: STILL invalid. See error… F5 seven-oh-two.' },
-    'form-error-2': { say: ['Error F5 703: too many F5 702 errors.'], voice: '[flat, irritated voice] Error F5 seven-oh-three: too many F5 seven-oh-two errors.' },
-    'form-error-3': { say: ['Contact your administrator. They are on leave.'], voice: '[flat, bored voice] Contact your administrator. [deadpan] They are on leave.' },
-    'form-held':    { say: ['Held. Nobody knows where.'], voice: '[deadpan] Held. [sighs] Nobody knows where.' },
-    'form-parked':  { say: ['Parked, next to the others from 2011.'], voice: '[deadpan] Parked, next to the others from 2011.' },
-    'form-help':    { say: ['I’m here now. One thing at a time.'], voice: '[reassuring] I’m here now. [calm] One thing at a time.' },
-    'form-nudge-0': { say: ['You took a taxi, remember?'], voice: '[teasing] You took a taxi, remember?' },
-    'form-nudge-1': { say: ['You went to see a customer.'], voice: '[gently] You went to see a customer.' },
-    'form-nudge-2': { say: ['You do. It’s in your pocket.'], voice: '[amused] You do. It’s in your pocket.' },
-    'form-nudge-3': { say: ['So close. Send it.'], voice: '[encouraging] So close! Send it.' },
-    'form-yes-0':   { say: ['Good.'], voice: '[warmly] Good.' },
-    'form-yes-1':   { say: ['Lovely.'], voice: '[pleased] Lovely.' },
-    'form-yes-2':   { say: ['Nearly there.'], voice: '[encouraging] Nearly there.' },
-})
-
-/* Asides: said once a visit when something is pressed, thrown or come back to
-   (utils/asides.js). Keep them short; the block shows the words meanwhile. */
-Object.assign(CUES, {
-    'work-peregrination': { say: ['Go on, walk in.'], voice: '[inviting] Go on… walk in.' },
-    'work-privasea':      { say: ['Your data. Not theirs.'], voice: '[firm] YOUR data. Not theirs.' },
-    'work-disactivity':   { say: ['Playing everything. Installed nothing.'], voice: '[smug] Playing everything. [deadpan] Installed nothing.' },
-    'work-gitgrill':      { say: ['Careful. The duck bites.'], voice: '[mock serious] Careful. The duck bites.' },
-    'work-netstalgia':    { say: ['Give the modem a minute.'], voice: '[nostalgic] Give the modem a minute.' },
-    'work-tuneminal':     { say: ['Sing. Nobody’s listening.'], voice: '[playfully] Sing! [whispers] Nobody’s listening.' },
-
-    'step-0': { say: ['Go on, I’m listening.'], voice: '[attentive] Go on, I’m listening.' },
-    'step-1': { say: ['Let me draw that.'], voice: '[thoughtful] Let me draw that.' },
-    'step-2': { say: ['Okay, watch this.'], voice: '[excited] Okay, watch THIS.' },
-    'step-3': { say: ['Don’t take my word for it.'], voice: '[confident] Don’t take my word for it.' },
-
-    'poke-0': { say: ['Hey. That’s my face.'], voice: '[surprised] Hey! That’s my face.' },
-    'poke-1': { say: ['Still my face.'], voice: '[deadpan] Still my face.' },
-    'poke-2': { say: ['Okay, now it’s weird.'], voice: '[laughs] Okay, now it’s weird.' },
-
-    'throw-0': { say: ['Good arm.'], voice: '[impressed] Good arm!' },
-    'throw-1': { say: ['I had just tidied those.'], voice: '[sighs] I had JUST tidied those.' },
-    'throw-2': { say: ['Fine. Keep them.'], voice: '[mock defeated] Fine. Keep them.' },
-
-    'menu':        { say: ['Where to?'], voice: '[friendly] Where to?' },
-    'sound-on':    { say: ['Ah, you can hear me.'], voice: '[delighted] Ah, you can hear me!' },
-    'back':        { say: ['Oh, you came back.'], voice: '[pleasantly surprised] Oh, you came back!' },
-    'email':       { say: ['Copied. Talk soon.'], voice: '[warmly] Copied. Talk soon!' },
-    'claim-again': { say: ['Again? Brave.'], voice: '[amused] Again? [impressed] Brave.' },
-    'ask-again':   { say: ['Where to next?'], voice: '[friendly] Where to next?' },
-    'tour-leave':  { say: ['Sure. I’ll be around.'], voice: '[relaxed] Sure. I’ll be around.' },
-})
+/* One take each: read in this order, in one go, then cut apart at the pauses.
+   One light direction for the whole take. A direction on every line is what
+   makes one line a shout and the next a whisper. each: separate remarks, so
+   the best reading is chosen line by line. */
+const ME = '[warm, relaxed, conversational, faint amusement]'
+/* short remarks jump about more, so they are held down */
+const DRY = '[relaxed, dry, understated, conversational]'
+export const TAKES = {
+    welcome:  { tone: DRY, each: true, cues: ['hello-evening', 'hello-morning', 'hello-afternoon', 'hello-late', 'ask', 'ask-again', 'tour-leave'] },
+    me:       { tone: ME, cues: ['portrait', 'about', 'title'] },
+    process:  { tone: ME, cues: ['listen', 'map', 'demo', 'prove'] },
+    works:    { tone: ME, cues: ['peregrination', 'privasea', 'gitgrill', 'netstalgia', 'tuneminal'] },
+    closing:  { tone: ME, cues: ['recognition', 'logs', 'end'] },
+    claim:    { tone: ME, each: true, cues: ['claim', 'claim-helped', 'claim-alone', 'claim-skip', 'claim-again'] },
+    system:   { tone: '[flat, bored, monotone]', flat: true, cues: ['form-error-0', 'form-error-1', 'form-error-2', 'form-error-3', 'form-held', 'form-parked'] },
+    helping:  { tone: DRY, each: true, cues: ['form-help', 'form-nudge-0', 'form-yes-0', 'form-nudge-1', 'form-yes-1', 'form-nudge-2', 'form-yes-2', 'form-nudge-3'] },
+    projects: { tone: DRY, each: true, cues: ['work-peregrination', 'work-privasea', 'work-disactivity', 'work-gitgrill', 'work-netstalgia', 'work-tuneminal'] },
+    steps:    { tone: DRY, each: true, cues: ['step-0', 'step-1', 'step-2', 'step-3'] },
+    remarks:  { tone: DRY, each: true, cues: ['sound-on', 'menu', 'email', 'poke-0', 'poke-1', 'poke-2', 'throw-0', 'throw-1', 'throw-2', 'back'] },
+    repeats:  { tone: DRY, each: true, cues: ['poke-3', 'throw-3', 'poke-4', 'throw-4'] },
+}
 
 export const ROUTES = [
     { label: 'I’m hiring', cues: ['portrait', 'about', 'title', 'peregrination', 'tuneminal', 'recognition', 'listen', 'map', 'demo', 'prove', 'end'] },
@@ -129,6 +134,5 @@ export const ROUTES = [
 export const greeting = (hour) =>
     hour < 5 ? 'hello-late' : hour < 12 ? 'hello-morning' : hour < 17 ? 'hello-afternoon' : hour < 23 ? 'hello-evening' : 'hello-late'
 
-/** What the speech model is given, and the same without its directions. */
+/** What the speech model is given for a cue. */
 export const spoken = (cue) => cue.voice ?? cue.say.join(' ')
-export const plain = (cue) => spoken(cue).replace(/\[[^\]]*\]/g, ' ').trim().replace(/\s+/g, ' ')

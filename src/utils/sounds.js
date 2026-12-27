@@ -4,7 +4,7 @@ import { reportLoad } from './loadProgress'
 /* Everything the page can be heard doing, fetched while the intro plays. The
    files are kept in memory, so a line starts the moment it is asked for. */
 export const MUSIC = '/ambience.mp3'
-export const lineUrl = (id) => `/tour/${id}.mp3?v=${timings[id].v}`
+export const lineUrl = (id) => `/tour/${id}.mp3?v=${timings[id].a}`
 
 const held = new Map()
 /** The copy in memory, or the address itself if it has not arrived. */
